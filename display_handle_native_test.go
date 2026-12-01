@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software"
 )
 
 func TestCreateInstanceRejectsNilDisplay(t *testing.T) {

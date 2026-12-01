@@ -9,9 +9,9 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
-	"github.com/gogpu/wgpu/internal/pipelinecache"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/internal/pipelinecache"
 )
 
 const vulkanPipelineCacheFile = "pipeline.cache"

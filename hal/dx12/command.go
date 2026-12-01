@@ -9,10 +9,10 @@ import (
 	"fmt"
 	"math/bits"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // CommandAllocator wraps a D3D12 command allocator.

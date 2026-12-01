@@ -9,8 +9,8 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
 )
 
 func features(fs ...gputypes.Feature) gputypes.Features {

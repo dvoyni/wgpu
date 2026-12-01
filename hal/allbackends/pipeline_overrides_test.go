@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga"
-	"github.com/gogpu/wgpu"
 
-	_ "github.com/gogpu/wgpu/hal/allbackends"
+	_ "github.com/dvoyni/wgpu/hal/allbackends"
 )
 
 // These tests run the override cases (override_cases_test.go) through the

@@ -5,8 +5,8 @@ package wgpu_test
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/hal/noop"
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/hal/noop"
 )
 
 // =============================================================================

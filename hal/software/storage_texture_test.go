@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestSoftwareComputeStorageTextureWrite dispatches a compute shader that

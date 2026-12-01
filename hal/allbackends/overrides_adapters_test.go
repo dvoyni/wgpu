@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestOverridesAllAdapters runs the override cases of this package on every

@@ -3,8 +3,8 @@
 package vulkan
 
 import (
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
 )
 
 // depthStencilFormats records which of the depth/stencil formats Vulkan does

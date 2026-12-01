@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // vvlCapture is a slog.Handler that keeps the Vulkan validation errors and

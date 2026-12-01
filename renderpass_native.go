@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
 )
 
 // RenderPassEncoder records draw commands within a render pass.

@@ -7,9 +7,9 @@ import (
 	"syscall/js"
 	"time"
 
+	"github.com/dvoyni/wgpu/internal/browser"
+	"github.com/dvoyni/wgpu/internal/pipeconst"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/browser"
-	"github.com/gogpu/wgpu/internal/pipeconst"
 )
 
 // Device represents a logical GPU device.

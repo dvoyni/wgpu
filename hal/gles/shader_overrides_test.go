@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/naga"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/glsl"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
 )
 
 const glslOverrideShader = `

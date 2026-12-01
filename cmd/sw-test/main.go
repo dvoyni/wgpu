@@ -10,10 +10,10 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/hal"
+	_ "github.com/dvoyni/wgpu/hal/software"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/hal"
-	_ "github.com/gogpu/wgpu/hal/software"
 )
 
 const wgslShader = `

@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/gogpu/wgpu/internal/pipeconst"
+	"github.com/dvoyni/wgpu/internal/pipeconst"
 )
 
 // TestBrowserPipelineConstants checks that a bad pipeline constant key or

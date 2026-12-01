@@ -6,8 +6,8 @@ import (
 	"image"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // =============================================================================

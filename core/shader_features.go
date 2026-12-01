@@ -6,11 +6,11 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/valid"
 	"github.com/gogpu/naga/wgsl"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 func validateShaderModuleFeatures(desc *hal.ShaderModuleDescriptor, features gputypes.Features) error {

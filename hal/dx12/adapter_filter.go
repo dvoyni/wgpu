@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/gogpu/wgpu/hal/dx12/dxgi"
+	"github.com/dvoyni/wgpu/hal/dx12/dxgi"
 )
 
 const (

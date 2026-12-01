@@ -11,13 +11,13 @@ import (
 	"os"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/hlsl"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 // -----------------------------------------------------------------------------

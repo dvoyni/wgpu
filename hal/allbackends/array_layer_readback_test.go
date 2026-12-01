@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestRenderToArrayLayer renders into array layer k of a 2D texture with 4

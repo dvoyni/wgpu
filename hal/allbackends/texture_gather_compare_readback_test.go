@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // gatherCompareShader renders one case into each 8-pixel column of the

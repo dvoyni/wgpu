@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestDepthOnlyRenderPass renders a shadow-map style pass: a depth attachment

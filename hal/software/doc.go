@@ -60,7 +60,7 @@
 //
 // Example:
 //
-//	import _ "github.com/gogpu/wgpu/hal/software"
+//	import _ "github.com/dvoyni/wgpu/hal/software"
 //
 //	// Software backend is registered automatically
 //	// Adapter name: "Software Renderer"

@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"math"
 
+	"github.com/dvoyni/wgpu/hal/software/raster"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/software/raster"
 )
 
 // sRGB transfer function (IEC 61966-2-1, the curve WebGPU's *-srgb formats

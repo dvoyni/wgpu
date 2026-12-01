@@ -8,8 +8,8 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // The built-ins WebGPU defines relative to the draw or dispatch parameters:

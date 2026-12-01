@@ -10,10 +10,10 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/metal/mslmap"
 )
 
 func TestCommandEncoderRecordingErrorKeepsFirstFailure(t *testing.T) {

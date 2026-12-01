@@ -9,11 +9,11 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/dxil"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 // TestDXILShaderModel checks that the DXIL path compiles for the adapter's

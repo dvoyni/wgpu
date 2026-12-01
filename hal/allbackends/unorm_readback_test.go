@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // unormShader fills rows 0-2 of a 64-pixel-wide target with a gradient whose

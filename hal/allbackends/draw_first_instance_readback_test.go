@@ -8,8 +8,8 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestDrawFirstInstanceBaseVertex checks the first instance of Draw and

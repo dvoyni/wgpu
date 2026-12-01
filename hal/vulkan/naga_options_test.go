@@ -8,9 +8,9 @@ package vulkan
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/spirv"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
 )
 
 // TestSPIRVOptionsPerDevice pins the naga SPIR-V options to Rust wgpu-hal's

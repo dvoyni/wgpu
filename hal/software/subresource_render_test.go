@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // subRenderWGSL fills the left half of the target with green.

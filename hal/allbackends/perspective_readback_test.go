@@ -9,8 +9,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // The perspective tests draw a rectangle seen in perspective: its bottom

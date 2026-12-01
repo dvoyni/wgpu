@@ -9,9 +9,9 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // Compile-time assertion: Surface must implement all public API methods (ADR-047).

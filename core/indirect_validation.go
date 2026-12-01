@@ -10,9 +10,9 @@ import (
 	"sync"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // validationShaderEntryPoint is the entry point name for the indirect dispatch

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 func TestIndexedICBArenaCapacityIsGeometricAndBounded(t *testing.T) {

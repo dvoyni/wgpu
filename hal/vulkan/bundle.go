@@ -8,9 +8,9 @@ package vulkan
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
 )
 
 // RenderBundle is a pre-recorded set of render commands.

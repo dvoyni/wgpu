@@ -9,8 +9,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // A bind group layout has no destroy() in WebGPU; Release is Rust's drop

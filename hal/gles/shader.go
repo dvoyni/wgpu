@@ -10,13 +10,13 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/glsl"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 // newShaderModule lowers the WGSL of desc to IR once. GLSL is written per

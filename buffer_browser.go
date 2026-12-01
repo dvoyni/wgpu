@@ -6,8 +6,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/dvoyni/wgpu/internal/browser"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/browser"
 )
 
 // Buffer represents a GPU buffer.

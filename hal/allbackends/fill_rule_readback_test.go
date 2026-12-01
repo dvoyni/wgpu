@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // The fill rule readback tests draw tilings with premultiplied alpha 0.5

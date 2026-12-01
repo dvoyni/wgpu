@@ -10,8 +10,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestTextureCopyRoundTrip uploads a 2x2 RGBA8 texture with four different

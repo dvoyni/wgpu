@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/noop"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/noop"
 )
 
 // bindCall is one SetBindGroup the binder made on the backend pass.

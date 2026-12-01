@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // leftHalfShader fills the left half of the target with green. The quad is

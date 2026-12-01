@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"math/bits"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/pipeconst"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/pipeconst"
 )
 
 // ValidateTextureDescriptor validates a texture descriptor against device limits and features.

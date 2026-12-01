@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // lateBufferBinding tracks a single buffer binding that requires late validation.

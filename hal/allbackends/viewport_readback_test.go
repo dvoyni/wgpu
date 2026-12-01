@@ -8,8 +8,8 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // The viewport tests draw a quad that covers all of NDC and check that the

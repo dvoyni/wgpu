@@ -5,8 +5,8 @@ package wgpu
 import (
 	"errors"
 
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // Sentinel errors re-exported from HAL.

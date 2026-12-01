@@ -3,8 +3,8 @@
 package wgpu
 
 import (
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // Extent3D is a 3D size.

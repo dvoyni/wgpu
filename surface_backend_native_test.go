@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/noop"
+	"github.com/dvoyni/wgpu/hal/software"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/noop"
-	"github.com/gogpu/wgpu/hal/software"
 )
 
 type surfaceCreateTestInstance struct {

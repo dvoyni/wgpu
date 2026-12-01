@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/core/track"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core/track"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // Core WebGPU resource types with full HAL integration.

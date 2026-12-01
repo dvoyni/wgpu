@@ -9,8 +9,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // These tests check WGSL's discard semantics beyond "the fragment writes no

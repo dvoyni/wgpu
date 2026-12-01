@@ -8,9 +8,9 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // lodLevels is the mip level count of the sampled texture (8x8 down to 1x1).

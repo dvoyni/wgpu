@@ -6,9 +6,9 @@
 package gles
 
 import (
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // configureSampler allocates a GL sampler object and sets its parameters from the descriptor.

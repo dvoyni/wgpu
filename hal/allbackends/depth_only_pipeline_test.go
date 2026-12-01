@@ -9,8 +9,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // depthOnlyShader draws a full-target triangle at the depth the entry point

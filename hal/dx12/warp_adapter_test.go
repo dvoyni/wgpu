@@ -8,8 +8,8 @@ package dx12
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // The tests in this package that read results back run on every enumerated

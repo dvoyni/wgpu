@@ -8,8 +8,8 @@ package gles
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 )
 
 // TestGLESComputeConstants verifies that all GL compute shader constants

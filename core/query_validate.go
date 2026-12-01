@@ -5,8 +5,8 @@ package core
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // ValidateQuerySetDescriptor validates query set creation against enabled features.

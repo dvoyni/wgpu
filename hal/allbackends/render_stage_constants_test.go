@@ -8,7 +8,7 @@ package allbackends_test
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu"
+	"github.com/dvoyni/wgpu"
 )
 
 // stageConstantsShader takes the green channel from a vertex stage override

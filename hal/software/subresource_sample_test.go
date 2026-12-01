@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // runSubCompute dispatches one invocation of wgsl's main with entries bound

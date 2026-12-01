@@ -5,9 +5,9 @@ package wgpu
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu/core/track"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/noop"
+	"github.com/dvoyni/wgpu/core/track"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/noop"
 )
 
 // labeledCB is a HAL command buffer that remembers the label its encoder was

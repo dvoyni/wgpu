@@ -10,8 +10,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // These tests read back resources a shader reaches only through a bind group,

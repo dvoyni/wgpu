@@ -3,9 +3,9 @@
 package core
 
 import (
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/raytracing"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/raytracing"
 )
 
 // deviceRTContext adapts core.Device to the raytracing.DeviceContext interface.

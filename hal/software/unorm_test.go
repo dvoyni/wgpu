@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestTextureClearRoundsToUnorm checks the clear of an 8-bit unorm texture:

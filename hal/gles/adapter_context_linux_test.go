@@ -11,10 +11,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/egl"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/egl"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 func TestNewAdapterContext_Accessors(t *testing.T) {

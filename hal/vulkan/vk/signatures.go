@@ -11,8 +11,8 @@
 package vk
 
 import (
-	"github.com/go-webgpu/goffi/ffi"
-	"github.com/go-webgpu/goffi/types"
+	"github.com/dvoyni/goffi/ffi"
+	"github.com/dvoyni/goffi/types"
 )
 
 // Signature templates - reused across functions with identical signatures.

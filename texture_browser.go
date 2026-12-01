@@ -3,8 +3,8 @@
 package wgpu
 
 import (
+	"github.com/dvoyni/wgpu/internal/browser"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/browser"
 )
 
 // Texture represents a GPU texture.

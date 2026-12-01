@@ -22,9 +22,9 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
 )
 
 // ---------------------------------------------------------------------------

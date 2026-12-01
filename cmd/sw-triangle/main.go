@@ -13,10 +13,10 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 
-	_ "github.com/gogpu/wgpu/hal/allbackends" // register all backends
+	_ "github.com/dvoyni/wgpu/hal/allbackends" // register all backends
 )
 
 func init() {

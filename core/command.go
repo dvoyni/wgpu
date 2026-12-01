@@ -8,9 +8,9 @@ import (
 	"sync/atomic"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/core/track"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core/track"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // ComputePassDescriptor describes how to create a compute pass.

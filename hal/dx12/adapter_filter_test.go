@@ -10,9 +10,9 @@ import (
 	"testing"
 	"unicode/utf16"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/dx12/dxgi"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/dx12/dxgi"
 )
 
 func adapterDesc(name string, vendor, device uint32, flags dxgi.DXGI_ADAPTER_FLAG) dxgi.DXGI_ADAPTER_DESC1 {

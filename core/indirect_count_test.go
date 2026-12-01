@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 type countedRenderPassEncoder struct {

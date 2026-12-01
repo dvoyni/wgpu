@@ -8,8 +8,8 @@ import (
 	"math"
 	"syscall/js"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 const computeShader = `

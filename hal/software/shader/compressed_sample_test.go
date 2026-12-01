@@ -8,8 +8,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal/software/internal/texcompress"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/software/internal/texcompress"
 )
 
 // compressedFormats are the block-compressed formats the software backend

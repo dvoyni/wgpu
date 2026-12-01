@@ -8,8 +8,8 @@ package dx12
 import (
 	"math"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 const d3d12TexturePlacementAlignment = 512

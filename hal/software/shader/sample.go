@@ -5,8 +5,8 @@ package shader
 import (
 	"math"
 
+	"github.com/dvoyni/wgpu/hal/software/internal/texcompress"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/software/internal/texcompress"
 )
 
 // This file selects the mip level, array layer, cube face or depth slice a

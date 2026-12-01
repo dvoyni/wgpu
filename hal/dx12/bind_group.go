@@ -8,8 +8,8 @@ package dx12
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
 )
 
 // viewBinding pairs a CBV/SRV/UAV bind group entry with the layout entry that

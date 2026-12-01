@@ -8,9 +8,9 @@ package gles
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/naga/glsl"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // emptyFragmentShaderSource is the fragment shader linked into a program

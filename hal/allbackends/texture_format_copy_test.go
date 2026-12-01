@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // copyRoundTripFormats are the uncompressed color formats of the WebGPU

@@ -5,9 +5,9 @@ package hal_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	_ "github.com/dvoyni/wgpu/hal/noop" // Import for side effect of registering noop backend
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	_ "github.com/gogpu/wgpu/hal/noop" // Import for side effect of registering noop backend
 )
 
 // mockBackend is a simple test backend implementation.

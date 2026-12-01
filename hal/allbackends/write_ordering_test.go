@@ -8,8 +8,8 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // fillShader writes 0xAAAAAAAA into every word of the bound storage buffer.

@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 
-	_ "github.com/gogpu/wgpu/hal/noop"
+	_ "github.com/dvoyni/wgpu/hal/noop"
 )
 
 // =============================================================================

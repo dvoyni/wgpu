@@ -8,11 +8,11 @@ package metal
 import (
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/metal/mslmap"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/metal/mslmap"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 // Buffer implements hal.Buffer for Metal.

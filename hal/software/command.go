@@ -11,10 +11,10 @@ import (
 	"math"
 	"slices"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software/raster"
+	"github.com/dvoyni/wgpu/hal/software/shader"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software/raster"
-	"github.com/gogpu/wgpu/hal/software/shader"
 )
 
 // command is one recorded command. It runs when the command buffer holding

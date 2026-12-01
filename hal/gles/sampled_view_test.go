@@ -9,9 +9,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // TestNewBindGroupRefusesUnsampleableViews: GL binds a texture only through

@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // samplerSwitchShader samples texture t with the named sampler at u = 1.125,

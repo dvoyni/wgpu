@@ -11,8 +11,8 @@ import (
 	"sync"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 const (

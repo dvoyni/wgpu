@@ -9,13 +9,13 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software/shader"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/ir"
 	"github.com/gogpu/naga/spirv"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software/shader"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 // ErrComputeRequiresSPIRV indicates that a compute pipeline was given a

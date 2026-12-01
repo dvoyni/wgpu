@@ -9,8 +9,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // An encoder that will never be submitted (Finish failed, DiscardEncoding,

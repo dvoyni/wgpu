@@ -21,10 +21,10 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan"
+	"github.com/dvoyni/wgpu/internal/thread"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan"
-	"github.com/gogpu/wgpu/internal/thread"
 )
 
 const (

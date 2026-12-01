@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software/raster"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software/raster"
 )
 
 // multisampleSize is the side of the square targets the multisample tests

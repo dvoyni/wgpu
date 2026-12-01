@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // nagaModule is the module whose testdata/readback holds the corpus.

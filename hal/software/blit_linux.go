@@ -20,9 +20,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/go-webgpu/goffi/ffi"
-	"github.com/go-webgpu/goffi/types"
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/goffi/ffi"
+	"github.com/dvoyni/goffi/types"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // X11 constants (from X.h / Xlib.h).

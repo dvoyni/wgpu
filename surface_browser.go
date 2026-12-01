@@ -8,8 +8,8 @@ import (
 	"image"
 	"syscall/js"
 
+	"github.com/dvoyni/wgpu/internal/browser"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/browser"
 )
 
 // Compile-time assertion: Surface must implement all public API methods (ADR-047).

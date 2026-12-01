@@ -10,8 +10,8 @@ import (
 	"math"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // AccelerationStructure implements hal.AccelerationStructure for Metal.

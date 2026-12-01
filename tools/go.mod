@@ -1,4 +1,4 @@
-module github.com/gogpu/wgpu/tools
+module github.com/dvoyni/wgpu/tools
 
 go 1.25.0
 

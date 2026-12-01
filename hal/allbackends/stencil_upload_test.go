@@ -11,8 +11,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // stencilUploadFormats are the formats with a stencil aspect a buffer copy

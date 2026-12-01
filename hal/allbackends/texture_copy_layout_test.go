@@ -10,8 +10,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // openVulkanCopyDevice opens a Vulkan device with the validation layer and the

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestBeginRenderPassAttachmentOverlap checks through the public API that

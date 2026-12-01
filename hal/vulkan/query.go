@@ -5,8 +5,8 @@ package vulkan
 import (
 	"fmt"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 )
 
 // QuerySet implements hal.QuerySet for Vulkan.

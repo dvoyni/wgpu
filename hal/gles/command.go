@@ -10,10 +10,10 @@ import (
 	"log/slog"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // copySourceIncompleteMsg is logged when a texture-to-buffer copy is dropped

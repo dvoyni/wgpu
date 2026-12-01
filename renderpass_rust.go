@@ -5,9 +5,9 @@ package wgpu
 import (
 	"math"
 
+	"github.com/dvoyni/wgpu/internal/indirect"
 	rwgpu "github.com/go-webgpu/webgpu/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // RenderPassEncoder records draw commands within a render pass.

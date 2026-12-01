@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal/software/shader"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal/software/shader"
 )
 
 // badMagicSPIRV is a SPIR-V header with a wrong magic number: a module the

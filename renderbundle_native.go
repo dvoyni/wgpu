@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"sync/atomic"
 
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
 )
 
 // Render bundles are recorded and replayed by core, not by the backends:

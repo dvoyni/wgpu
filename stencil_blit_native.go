@@ -5,9 +5,9 @@ package wgpu
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/internal/stencilblit"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/internal/stencilblit"
 )
 
 // stencilBlitParamsStride is the distance between the Params of two layers in

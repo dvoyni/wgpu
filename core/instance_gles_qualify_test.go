@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // fakeGLContext stands in for an EGL context that dies with the last surface

@@ -3,8 +3,8 @@
 package core
 
 import (
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 func isBCFormat(format gputypes.TextureFormat) bool {

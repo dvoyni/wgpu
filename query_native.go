@@ -5,8 +5,8 @@ package wgpu
 import (
 	"fmt"
 
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // QuerySet represents a set of GPU queries (occlusion, timestamp, etc.).

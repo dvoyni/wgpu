@@ -7,11 +7,11 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/internal/pipeconst"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/internal/pipeconst"
 )
 
 // renderConstantsWGSL has an override in each render stage: vg only in the

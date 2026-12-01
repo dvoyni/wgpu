@@ -5,8 +5,8 @@ package wgpu_test
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/internal/shaderir"
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 )
 
 // TestCreateShaderModuleLowersOnce checks that a WGSL module is parsed and

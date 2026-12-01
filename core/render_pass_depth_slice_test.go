@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // depthSliceTexture is a 16x16x8 3D render target with 3 mips: depth 8 at

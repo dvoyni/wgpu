@@ -6,9 +6,9 @@
 package vulkan
 
 import (
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
 )
 
 // bufferUsageToVk converts WebGPU buffer usage flags to Vulkan buffer usage flags.

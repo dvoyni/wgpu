@@ -6,9 +6,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal/noop"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal/noop"
 )
 
 // newDownlevelDevice builds a device whose adapter reports the given downlevel

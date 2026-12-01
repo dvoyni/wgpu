@@ -6,8 +6,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // mrtShader writes distinct colors to two render targets.

@@ -9,9 +9,9 @@ import (
 	"encoding/binary"
 	"math"
 
+	"github.com/dvoyni/wgpu/hal/software/internal/texcompress"
+	"github.com/dvoyni/wgpu/hal/software/raster"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/software/internal/texcompress"
-	"github.com/gogpu/wgpu/hal/software/raster"
 )
 
 // texelKind is how a channel of a texel is stored.

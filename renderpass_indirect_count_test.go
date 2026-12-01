@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
 )
 
 func TestValidateIndirectCountBuffers(t *testing.T) {

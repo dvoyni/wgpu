@@ -435,7 +435,7 @@ jobs:
         }
 
         check_dep "github.com/gogpu/naga" "gogpu/naga"
-        check_dep "github.com/go-webgpu/goffi" "go-webgpu/goffi"
+        check_dep "github.com/dvoyni/goffi" "go-webgpu/goffi"
 
         [ $WARNINGS -gt 0 ] && echo "::warning::$WARNINGS ecosystem dep(s) outdated"
         exit 0

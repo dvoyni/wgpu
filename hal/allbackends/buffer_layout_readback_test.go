@@ -9,8 +9,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // bufferLayoutShader reads, writes and indexes vec3 arrays and a mat3x3

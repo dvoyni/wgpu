@@ -5,7 +5,7 @@ package core
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu/internal/shaderir"
+	"github.com/dvoyni/wgpu/internal/shaderir"
 )
 
 // TestWorkgroupStorageSize pins WebGPU's workgroupStorageUsed: each

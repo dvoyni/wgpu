@@ -6,9 +6,9 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software/shader"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software/shader"
 )
 
 // =============================================================================

@@ -5,9 +5,9 @@ package wgpu
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 func TestCopyCommandsPopulateTextureScope(t *testing.T) {

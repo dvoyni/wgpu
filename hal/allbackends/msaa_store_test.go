@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // halvesShader draws one triangle in green: vs_left covers the left half of

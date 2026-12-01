@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/gogpu/wgpu/hal/gles/egl"
-	"github.com/gogpu/wgpu/hal/gles/gl"
+	"github.com/dvoyni/wgpu/hal/gles/egl"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 )
 
 // TestSecondInstanceSurvivesFirstDestroy is the shared-EGLDisplay case of

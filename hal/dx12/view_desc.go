@@ -6,8 +6,8 @@
 package dx12
 
 import (
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
 )
 
 // viewRange is the subresource range of a texture view that its D3D12 view

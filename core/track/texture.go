@@ -5,8 +5,8 @@ package track
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TextureUses represents internal texture usage states for tracking.

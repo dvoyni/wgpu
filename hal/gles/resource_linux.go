@@ -8,9 +8,9 @@ package gles
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/egl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/egl"
 )
 
 // Surface implements hal.Surface for OpenGL on Linux.

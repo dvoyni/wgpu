@@ -11,9 +11,9 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/dvoyni/wgpu"
+	_ "github.com/dvoyni/wgpu/hal/vulkan"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	_ "github.com/gogpu/wgpu/hal/vulkan"
 )
 
 func init() {

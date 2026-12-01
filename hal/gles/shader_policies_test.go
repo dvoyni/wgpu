@@ -8,10 +8,10 @@ package gles
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/naga/backend"
 	"github.com/gogpu/naga/glsl"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestGLSLBoundsCheckPolicies pins the policies to Rust wgpu-hal

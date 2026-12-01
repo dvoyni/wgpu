@@ -9,8 +9,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // A pipeline keeps its pipeline layout alive. WebGPU has no destroy() for a

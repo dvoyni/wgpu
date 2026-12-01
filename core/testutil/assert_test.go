@@ -5,9 +5,9 @@ package testutil_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/core/testutil"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/core/testutil"
 )
 
 func TestAssertNoError(t *testing.T) {

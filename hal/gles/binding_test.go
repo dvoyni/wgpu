@@ -8,10 +8,10 @@ package gles
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/glsl"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // =============================================================================

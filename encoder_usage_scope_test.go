@@ -5,8 +5,8 @@ package wgpu
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 // These tests pin the WebGPU usage-scope rule: a usage conflict is only

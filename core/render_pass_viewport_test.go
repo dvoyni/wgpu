@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // The recording HAL types below wrap the package's mocks so a test can see

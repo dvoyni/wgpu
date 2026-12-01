@@ -10,9 +10,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 // WebGPU checks a usage scope per subresource: a render pass may sample one

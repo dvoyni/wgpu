@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core"
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core"
 )
 
 // idsComputeSPIRV is a GLCompute module "main" that adds two u32 values,

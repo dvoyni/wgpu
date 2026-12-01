@@ -5,8 +5,8 @@ package wgpu
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // NewDeviceFromHAL is not supported with the Rust FFI backend.

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 // TestBindGroupUsagesFromLayoutEntries pins the usage each binding type

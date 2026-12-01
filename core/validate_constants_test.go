@@ -7,9 +7,9 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/pipeconst"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/internal/pipeconst"
 )
 
 // TestValidateRenderPipelineDescriptor_PipelineConstants checks RP11: the

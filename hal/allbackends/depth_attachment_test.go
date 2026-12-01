@@ -10,8 +10,8 @@ import (
 	"math"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestDepthAttachmentStates is the regression test for P1-DX12-056 (reported

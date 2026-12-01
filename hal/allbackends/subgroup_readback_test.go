@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // These tests prove the subgroup features by readback on every backend and

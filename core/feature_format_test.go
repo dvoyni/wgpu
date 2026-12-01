@@ -5,8 +5,8 @@ package core
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 func TestValidateTextureDescriptor_CompressionBC_NoFeature(t *testing.T) {

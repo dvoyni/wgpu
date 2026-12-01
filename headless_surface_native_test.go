@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/noop"
+	_ "github.com/dvoyni/wgpu/hal/software"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/noop"
-	_ "github.com/gogpu/wgpu/hal/software"
 )
 
 const headlessTriangleWGSL = `

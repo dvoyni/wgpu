@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // TestFencePollingTakesAdapterContext checks that every entry point that

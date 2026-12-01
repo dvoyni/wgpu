@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gogpu/wgpu"
+	"github.com/dvoyni/wgpu"
 )
 
 // FEAT-WGPU-MAPPING-001 — public Buffer mapping API tests.

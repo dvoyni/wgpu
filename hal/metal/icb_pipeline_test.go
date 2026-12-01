@@ -8,8 +8,8 @@ package metal
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 func TestRenderPipelineICBCandidateIsPrivateAndBufferOnly(t *testing.T) {

@@ -1,8 +1,8 @@
 package raytracing
 
 import (
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // DeviceContext provides access to device-level operations needed by the

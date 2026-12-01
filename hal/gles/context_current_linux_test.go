@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/gogpu/wgpu/hal/gles/egl"
+	"github.com/dvoyni/wgpu/hal/gles/egl"
 )
 
 // TestInstanceContextNotLeftCurrent checks that CreateInstance unbinds the

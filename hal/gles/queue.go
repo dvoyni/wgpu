@@ -10,8 +10,8 @@ import (
 	"image"
 	"unsafe"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/wgl"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/wgl"
 )
 
 // Queue implements hal.Queue for OpenGL.

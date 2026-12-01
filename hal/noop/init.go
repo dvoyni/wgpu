@@ -2,7 +2,7 @@
 
 package noop
 
-import "github.com/gogpu/wgpu/hal"
+import "github.com/dvoyni/wgpu/hal"
 
 // init registers the noop backend with the HAL registry.
 func init() {

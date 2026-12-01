@@ -7,9 +7,9 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	_ "github.com/dvoyni/wgpu/hal/metal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	_ "github.com/gogpu/wgpu/hal/metal"
 )
 
 const metalICBBenchmarkShader = `

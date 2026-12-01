@@ -3,7 +3,7 @@
 package memory
 
 import (
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 )
 
 // UsageFlags specifies intended memory usage.

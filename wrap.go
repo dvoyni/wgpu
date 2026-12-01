@@ -5,9 +5,9 @@ package wgpu
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // NewDeviceFromHAL creates a Device wrapping existing HAL device and queue objects.

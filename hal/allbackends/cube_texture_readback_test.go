@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestCubeTextureCopyRoundTrip fills a whole mip level of a six-layer 2D

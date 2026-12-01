@@ -21,8 +21,8 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/gogpu/wgpu/hal/dx12/d3d12"
-	"github.com/gogpu/wgpu/hal/dx12/dxgi"
+	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
+	"github.com/dvoyni/wgpu/hal/dx12/dxgi"
 )
 
 // ---------------------------------------------------------------------------

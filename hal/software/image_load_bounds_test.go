@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // boundsTexel is the RGBA8 texel at x, y and z (a mip level, an array layer

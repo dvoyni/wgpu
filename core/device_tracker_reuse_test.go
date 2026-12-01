@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 // submitTextureUse merges a command buffer that uses the texture index with

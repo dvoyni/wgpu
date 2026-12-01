@@ -6,8 +6,8 @@ import (
 	"encoding/binary"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestComputeWorkgroupBarrierAccepted checks P1-SW-025 through the HAL: a

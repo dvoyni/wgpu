@@ -5,8 +5,8 @@ package wgpu_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // TestCopyTextureToTextureRegionWithoutTexture: a region whose source or

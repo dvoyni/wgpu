@@ -5,8 +5,8 @@ package gles
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestRenderPassEncoderIndirectDraws checks the recording of indirect draws:

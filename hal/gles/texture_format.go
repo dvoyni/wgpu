@@ -8,8 +8,8 @@ package gles
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // glTextureFormat is how GL stores one WebGPU texture format and how pixels

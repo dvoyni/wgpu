@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // Render bundles: core records a bundle as a command list, resolves its bind

@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/go-webgpu/goffi/ffi"
-	"github.com/go-webgpu/goffi/types"
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/goffi/ffi"
+	"github.com/dvoyni/goffi/types"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // Objective-C runtime library handle and function symbols.

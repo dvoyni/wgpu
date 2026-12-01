@@ -8,10 +8,10 @@ package software
 import (
 	"math"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/software/raster"
+	"github.com/dvoyni/wgpu/hal/software/shader"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/software/raster"
-	"github.com/gogpu/wgpu/hal/software/shader"
 )
 
 // colorTarget stores the fragment colors of one color attachment in the

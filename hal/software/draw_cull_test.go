@@ -5,8 +5,8 @@ package software
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // drawCullCase draws, in one draw call into an 8x8 target, a triangle that is

@@ -5,8 +5,8 @@ package core_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/core/testutil"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core/testutil"
 )
 
 type featureGateCase struct {

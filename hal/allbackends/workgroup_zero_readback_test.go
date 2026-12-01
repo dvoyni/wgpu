@@ -8,8 +8,8 @@ package allbackends_test
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // WebGPU zero-initializes workgroup memory unless a compute stage opts out.

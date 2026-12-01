@@ -5,9 +5,9 @@ package wgpu
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/noop"
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/noop"
 )
 
 // computeCall is one state or dispatch call on a HAL compute pass.

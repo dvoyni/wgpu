@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core"
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core"
 )
 
 // TestCreateComputePipelineWorkgroupStorageLimit checks the WebGPU

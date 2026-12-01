@@ -11,10 +11,10 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/egl"
-	"github.com/gogpu/wgpu/hal/gles/gl"
-	"github.com/gogpu/wgpu/internal/eglrefs"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/egl"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
+	"github.com/dvoyni/wgpu/internal/eglrefs"
 )
 
 // ErrContextReleased is returned when an EGL context is used after the last

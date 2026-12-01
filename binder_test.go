@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/internal/shaderir"
 )
 
 func TestBinderReset(t *testing.T) {

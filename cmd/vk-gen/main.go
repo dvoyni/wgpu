@@ -784,7 +784,7 @@ func generateCommands(registry *Registry, outDir string) error {
 	fmt.Fprintln(f, "import (")
 	fmt.Fprintln(f, "\t\"unsafe\"")
 	fmt.Fprintln(f, "")
-	fmt.Fprintln(f, "\t\"github.com/go-webgpu/goffi/ffi\"")
+	fmt.Fprintln(f, "\t\"github.com/dvoyni/goffi/ffi\"")
 	fmt.Fprintln(f, ")")
 	fmt.Fprintln(f, "")
 	fmt.Fprintln(f, "// Prevent unused import error")

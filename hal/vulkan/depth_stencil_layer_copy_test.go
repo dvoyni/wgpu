@@ -8,8 +8,8 @@ package vulkan
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestSplitDepthStencilLayerCopies checks the region list that both copy

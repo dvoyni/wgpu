@@ -8,8 +8,8 @@ package vulkan
 import (
 	"fmt"
 
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 )
 
 // swapchainPlatformPolicy isolates the few WSI choices that differ on

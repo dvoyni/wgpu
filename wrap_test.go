@@ -5,7 +5,7 @@ package wgpu_test
 import (
 	"testing"
 
-	"github.com/gogpu/wgpu"
+	"github.com/dvoyni/wgpu"
 )
 
 // =============================================================================

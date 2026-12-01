@@ -5,8 +5,8 @@ package core
 import (
 	"sync"
 
-	"github.com/gogpu/wgpu/core/track"
-	"github.com/gogpu/wgpu/hal"
+	"github.com/dvoyni/wgpu/core/track"
+	"github.com/dvoyni/wgpu/hal"
 )
 
 // DeviceTracker holds device-level resource usage trackers.

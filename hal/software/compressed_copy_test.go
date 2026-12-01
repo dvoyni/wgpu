@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // TestCompressedTextureLayersRoundTrip writes both layers of a BC1 8x8

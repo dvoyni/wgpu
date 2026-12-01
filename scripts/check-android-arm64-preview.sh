@@ -51,7 +51,7 @@ require_checkout() {
 	fi
 }
 
-goffi_module=github.com/go-webgpu/goffi
+goffi_module=github.com/dvoyni/goffi
 # The canonical goffi release is the one go.mod requires; a hard-coded copy here
 # went stale with every goffi bump.
 goffi_version=$(cd "$root" && GOWORK=off go list -m -f '{{.Version}}' "$goffi_module")
@@ -151,7 +151,7 @@ audit_source_selection() {
 	fi
 
 	(cd "$root" && env "${env_args[@]}" go list -deps ./examples/triangle-headless) >"$dependencies"
-	if grep -Eq 'github.com/gogpu/wgpu/hal/(gles|software)$' "$dependencies"; then
+	if grep -Eq 'github.com/dvoyni/wgpu/hal/(gles|software)$' "$dependencies"; then
 		echo "Android dependency graph contains a GLES or software fallback" >&2
 		exit 1
 	fi

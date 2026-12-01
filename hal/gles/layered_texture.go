@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
-	"github.com/gogpu/wgpu/hal/gles/gl"
 )
 
 // errNoLayeredTextures is returned when a 3D or 2D array texture is created

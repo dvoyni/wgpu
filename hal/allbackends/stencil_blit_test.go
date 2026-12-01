@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/core"
 )
 
 // combinedStencilFormats are the depth/stencil formats whose stencil aspect

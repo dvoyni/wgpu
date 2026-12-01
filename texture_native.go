@@ -5,10 +5,10 @@ package wgpu
 import (
 	"slices"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/core/track"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/core/track"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // Texture represents a GPU texture.

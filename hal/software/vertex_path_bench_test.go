@@ -5,8 +5,8 @@ package software
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // smallTrianglesWGSL draws a 32x32 grid of small triangles, one per cell,

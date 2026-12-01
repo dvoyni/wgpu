@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // Dynamic offsets (P1-DX12-059, #343): a bind group layout entry with

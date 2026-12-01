@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/core/track"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/core/track"
 )
 
 // vertexBufferAlignment is the alignment of a vertex buffer offset

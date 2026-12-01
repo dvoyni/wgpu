@@ -5,8 +5,8 @@ package core
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/hal"
 )
 
 func TestValidateFloat32FilterableBindings_TextureSampleTypeFloat(t *testing.T) {

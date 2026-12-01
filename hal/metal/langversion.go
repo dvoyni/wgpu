@@ -9,8 +9,8 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/gogpu/naga/msl"
-	"github.com/gogpu/wgpu/hal/metal/mslmap"
 )
 
 // nsOperatingSystemVersionType describes NSOperatingSystemVersion =

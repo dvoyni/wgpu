@@ -5,8 +5,8 @@ package wgpu
 import (
 	"fmt"
 
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
 )
 
 // DeviceDescriptor configures device creation.

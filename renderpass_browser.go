@@ -3,9 +3,9 @@
 package wgpu
 
 import (
+	"github.com/dvoyni/wgpu/internal/browser"
+	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/internal/browser"
-	"github.com/gogpu/wgpu/internal/indirect"
 )
 
 // RenderPassEncoder records draw commands within a render pass.

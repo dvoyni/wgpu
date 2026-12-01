@@ -3,10 +3,10 @@
 package wgpu
 
 import (
+	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
 	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/wgpu/core"
-	"github.com/gogpu/wgpu/hal"
 )
 
 // LateSizedBufferGroup holds the shader-required minimum buffer sizes for

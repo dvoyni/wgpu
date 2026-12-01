@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu/core"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu/core"
 )
 
 // AssertFeatureError asserts err is a *core.FeatureError for the given feature and resource.

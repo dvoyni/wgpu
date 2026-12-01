@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // timestampWorkShader gives the timed compute pass real work, so its end

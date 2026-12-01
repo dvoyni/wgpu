@@ -10,8 +10,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/wgpu"
 )
 
 // Release() is Rust's drop, not WebGPU's destroy() (ADR-056): a resource the

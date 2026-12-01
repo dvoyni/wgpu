@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/gogpu/wgpu/internal/eglrefs"
+	"github.com/dvoyni/wgpu/internal/eglrefs"
 )
 
 // displayVersion is the EGL version eglInitialize reports.
