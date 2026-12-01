@@ -8,7 +8,7 @@
 //
 // Enterprise reference: Rust wgpu-hal returns () for all draw/destroy/barrier commands.
 //
-// X11 blit calls are Tier 2: XPutImage, XFlush, XCreateGC are void or return
+// X11 blit calls are Tier 2: XPutImage, XFlush, XSync, XCreateGC are void or return
 // status that is already handled by the caller. X11 does not use errno for
 // display protocol errors.
 package software
@@ -80,6 +80,7 @@ var (
 	symXFreeGC    unsafe.Pointer
 	symXPutImage  unsafe.Pointer
 	symXFlush     unsafe.Pointer
+	symXSync      unsafe.Pointer
 	symXInitImage unsafe.Pointer
 
 	// XCreateGC(Display*, Drawable, unsigned long valuemask, XGCValues*) -> GC
@@ -90,6 +91,8 @@ var (
 	cifXPutImage types.CallInterface
 	// XFlush(Display*) -> int
 	cifXFlush types.CallInterface
+	// XSync(Display*, Bool discard) -> int
+	cifXSync types.CallInterface
 	// XInitImage(XImage*) -> Status (int)
 	cifXInitImage types.CallInterface
 )
@@ -123,6 +126,10 @@ func initX11() {
 		return
 	}
 	symXFlush, err = ffi.GetSymbol(x11Lib, "XFlush")
+	if err != nil {
+		return
+	}
+	symXSync, err = ffi.GetSymbol(x11Lib, "XSync")
 	if err != nil {
 		return
 	}
@@ -188,6 +195,17 @@ func initX11() {
 		return
 	}
 
+	// int XSync(Display *display, Bool discard)
+	err = ffi.PrepareCallInterface(&cifXSync, types.DefaultCall,
+		types.SInt32TypeDescriptor, // return: int
+		[]*types.TypeDescriptor{
+			types.PointerTypeDescriptor, // Display*
+			types.SInt32TypeDescriptor,  // Bool discard
+		})
+	if err != nil {
+		return
+	}
+
 	// Status XInitImage(XImage *image)
 	err = ffi.PrepareCallInterface(&cifXInitImage, types.DefaultCall,
 		types.SInt32TypeDescriptor, // return: Status (int)
@@ -245,7 +263,8 @@ func (s *Surface) configurePlatformBlit() {
 func (s *Surface) createPlatformFramebuffer(_, _ int32) []byte { return nil }
 
 // destroyPlatformFramebuffer releases platform blit resources.
-// On X11: frees the GC. On Wayland: destroys SHM buffers.
+// On X11: frees the GC and waits for the server to finish drawing to the
+// window. On Wayland: destroys SHM buffers.
 func (s *Surface) destroyPlatformFramebuffer() {
 	// Clean up Wayland SHM resources if any.
 	if s.wlState.isWayland {
@@ -272,6 +291,16 @@ func (s *Surface) destroyPlatformFramebuffer() {
 	}
 	_, _ = ffi.CallFunction(&cifXFreeGC, symXFreeGC, nil, args[:])
 	s.gc = 0
+
+	// The window may be destroyed on another connection, whose requests the
+	// server may run before this one's: an XPutImage still queued here would
+	// then fail with BadDrawable, and Xlib's error handler ends the process.
+	var discard int32 // False: keep the display's events
+	syncArgs := [2]unsafe.Pointer{
+		unsafe.Pointer(&display),
+		unsafe.Pointer(&discard),
+	}
+	_, _ = ffi.CallFunction(&cifXSync, symXSync, nil, syncArgs[:])
 }
 
 // blitFramebufferToWindow copies the framebuffer to the X11 window via XPutImage.
