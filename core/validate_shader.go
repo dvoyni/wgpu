@@ -3,8 +3,8 @@
 package core
 
 import (
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/valid"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/valid"
 )
 
 // workgroupStorageGranularity is the WebGPU roundUp(16, SizeOf(T)) step of

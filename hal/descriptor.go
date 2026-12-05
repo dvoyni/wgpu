@@ -3,9 +3,9 @@
 package hal
 
 import (
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/valid"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/valid"
 )
 
 // MaxColorAttachments is the WebGPU specification limit for the number of

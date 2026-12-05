@@ -10,10 +10,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/dvoyni/naga"
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/spirv"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/spirv"
 )
 
 // Tests for ADR-078: integer and boolean vectors hold their exact lanes.

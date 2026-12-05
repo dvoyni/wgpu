@@ -22,13 +22,13 @@ import (
 	"fmt"
 	"sync/atomic"
 
+	"github.com/dvoyni/naga"
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/spirv"
+	"github.com/dvoyni/naga/valid"
+	"github.com/dvoyni/naga/wgsl"
 	"github.com/dvoyni/wgpu/hal"
-	"github.com/gogpu/naga"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/spirv"
-	"github.com/gogpu/naga/valid"
-	"github.com/gogpu/naga/wgsl"
 )
 
 // Module is a validated IR module and the ModuleInfo of that validation,

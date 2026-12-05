@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dvoyni/naga"
 	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga"
 
 	_ "github.com/dvoyni/wgpu/hal/allbackends"
 )

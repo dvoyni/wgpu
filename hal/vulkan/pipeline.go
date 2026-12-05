@@ -10,10 +10,10 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
 )
 
 const defaultEntryPoint = "main"

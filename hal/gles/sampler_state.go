@@ -6,10 +6,10 @@
 package gles
 
 import (
+	"github.com/dvoyni/naga/glsl"
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/glsl"
-	"github.com/gogpu/naga/ir"
 )
 
 // samplerBindMap gives, per texture unit, the sampler slot plus one that the

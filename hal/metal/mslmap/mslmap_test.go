@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/msl"
 	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/msl"
 )
 
 // wgslRuntimeArray calls arrayLength() on a runtime-sized storage array and

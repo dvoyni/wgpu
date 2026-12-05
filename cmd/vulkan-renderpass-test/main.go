@@ -20,8 +20,8 @@ import (
 	"runtime"
 	"unsafe"
 
+	"github.com/dvoyni/naga"
 	"github.com/dvoyni/wgpu/hal/vulkan/vk"
-	"github.com/gogpu/naga"
 )
 
 func main() {

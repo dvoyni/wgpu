@@ -10,12 +10,12 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/dvoyni/naga/glsl"
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/dvoyni/wgpu/internal/handletable"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/glsl"
-	"github.com/gogpu/naga/ir"
 )
 
 // Device implements hal.Device for OpenGL.

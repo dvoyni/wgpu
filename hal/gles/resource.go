@@ -10,12 +10,12 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/dvoyni/wgpu/internal/handletable"
 	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
 )
 
 // Surface and SurfaceTexture are defined in platform-specific files (resource_windows.go, resource_linux.go)

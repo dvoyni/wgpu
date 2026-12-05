@@ -13,12 +13,12 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/msl"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/msl"
 )
 
 // Vertex buffer indices are assigned from the end of the range and count down.

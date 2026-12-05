@@ -9,10 +9,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/dvoyni/naga/spirv"
 	"github.com/dvoyni/wgpu/hal/vulkan/vk"
 	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/spirv"
 )
 
 // alwaysAvailableCapabilities are the capabilities every Vulkan device

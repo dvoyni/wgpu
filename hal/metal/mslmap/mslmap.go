@@ -26,9 +26,9 @@ package mslmap
 import (
 	"fmt"
 
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/msl"
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/msl"
 )
 
 // maxBufferSlot is the largest slot naga can encode, because msl.BindTarget

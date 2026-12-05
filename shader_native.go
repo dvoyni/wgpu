@@ -6,10 +6,10 @@ import (
 	"bytes"
 	"encoding/binary"
 
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/valid"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/internal/shaderir"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/valid"
 )
 
 // ShaderModule represents a compiled shader module.

@@ -20,7 +20,7 @@ import (
 )
 
 // nagaModule is the module whose testdata/readback holds the corpus.
-const nagaModule = "github.com/gogpu/naga"
+const nagaModule = "github.com/dvoyni/naga"
 
 // TestReadbackCorpus runs naga's GPU readback corpus (naga
 // testdata/readback) on every adapter of every HAL backend and compares the

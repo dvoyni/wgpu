@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	naga "github.com/gogpu/naga"
+	naga "github.com/dvoyni/naga"
 )
 
 // Workgroup memory and barrier tests (P1-SW-025). WGSL (wgsl/index.bs,

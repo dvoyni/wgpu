@@ -10,12 +10,12 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/glsl"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/spirv"
 	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/glsl"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/spirv"
 )
 
 var sourceDims = []gputypes.TextureViewDimension{

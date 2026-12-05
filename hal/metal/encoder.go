@@ -12,11 +12,11 @@ import (
 	"sync"
 	"unsafe"
 
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/dvoyni/wgpu/internal/indirect"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
 )
 
 // CommandEncoder implements hal.CommandEncoder for Metal.

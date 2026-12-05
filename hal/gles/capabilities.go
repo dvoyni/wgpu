@@ -16,10 +16,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/dvoyni/naga/glsl"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/gles/gl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/glsl"
 )
 
 // AdapterCapabilities holds parsed adapter information queried from GL at

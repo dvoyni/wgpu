@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/msl"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/msl"
 )
 
 // Kind is the Metal argument table a binding takes a slot in.

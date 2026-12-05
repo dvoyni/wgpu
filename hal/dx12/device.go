@@ -19,6 +19,10 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/dxil"
+	"github.com/dvoyni/naga/hlsl"
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/dvoyni/wgpu/hal/dx12/d3d12"
 	"github.com/dvoyni/wgpu/hal/dx12/d3dcompile"
@@ -26,10 +30,6 @@ import (
 	"github.com/dvoyni/wgpu/internal/pipelinecache"
 	"github.com/dvoyni/wgpu/internal/shaderir"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/dxil"
-	"github.com/gogpu/naga/hlsl"
-	"github.com/gogpu/naga/ir"
 	"golang.org/x/sys/windows"
 )
 

@@ -8,7 +8,7 @@ package metal
 import (
 	"testing"
 
-	"github.com/gogpu/naga/ir"
+	"github.com/dvoyni/naga/ir"
 )
 
 // TestMetalComputePipelineCreation tests MTLComputePipelineState creation.

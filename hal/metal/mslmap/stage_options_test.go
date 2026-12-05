@@ -6,14 +6,14 @@ package mslmap_test
 import (
 	"testing"
 
+	"github.com/dvoyni/naga"
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/ir"
+	"github.com/dvoyni/naga/msl"
+	"github.com/dvoyni/naga/valid"
+	"github.com/dvoyni/naga/wgsl"
 	"github.com/dvoyni/wgpu/hal/metal/mslmap"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/ir"
-	"github.com/gogpu/naga/msl"
-	"github.com/gogpu/naga/valid"
-	"github.com/gogpu/naga/wgsl"
 )
 
 // wgslTwoStages has two entry points that use different buffers. After

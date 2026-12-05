@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/gogpu/naga"
+	"github.com/dvoyni/naga"
 )
 
 const pushConstantShaderWGSL = `

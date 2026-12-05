@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/dvoyni/naga/ir"
 	"github.com/dvoyni/wgpu/core"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/ir"
 )
 
 // Device represents a logical GPU device.

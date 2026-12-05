@@ -6,9 +6,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/dvoyni/naga/valid"
 	"github.com/dvoyni/wgpu/hal"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/valid"
 )
 
 func TestValidateShaderModuleFeatures_EmptySource(t *testing.T) {

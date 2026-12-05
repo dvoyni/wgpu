@@ -6,9 +6,9 @@
 package vulkan
 
 import (
+	"github.com/dvoyni/naga/backend"
+	"github.com/dvoyni/naga/spirv"
 	"github.com/gogpu/gputypes"
-	"github.com/gogpu/naga/backend"
-	"github.com/gogpu/naga/spirv"
 )
 
 // instanceAPIVersion is the Vulkan version the instance is created with. A
