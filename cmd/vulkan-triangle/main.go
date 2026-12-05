@@ -21,8 +21,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/dvoyni/wgpu/hal"
-	"github.com/dvoyni/wgpu/hal/vulkan"
+	"github.com/dvoyni/wgpu/internal/hal"
+	"github.com/dvoyni/wgpu/internal/hal/vulkan"
 	"github.com/dvoyni/wgpu/internal/thread"
 	"github.com/gogpu/gputypes"
 )

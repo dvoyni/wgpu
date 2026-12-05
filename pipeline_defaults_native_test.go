@@ -5,6 +5,7 @@ package wgpu
 import (
 	"testing"
 
+	"github.com/dvoyni/wgpu/internal/resource"
 	"github.com/gogpu/gputypes"
 )
 
@@ -20,7 +21,7 @@ func TestRenderPipelineToHALSpecDefaults(t *testing.T) {
 			DepthCompare:      gputypes.CompareFunctionLess,
 		},
 		Fragment: &FragmentState{
-			Module: &ShaderModule{},
+			Module: &ShaderModule{impl: &resource.ShaderModule{}},
 			Targets: []gputypes.ColorTargetState{{
 				Format:    gputypes.TextureFormatRGBA8Unorm,
 				Blend:     &gputypes.BlendState{},

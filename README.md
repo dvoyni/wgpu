@@ -37,7 +37,7 @@
 | **Compute** | Compute shaders and GPU→CPU readback on every native backend (software: see its known gaps below) |
 | **Present** | Damage-aware presentation — compositor dirty rects |
 | **Ray Tracing** | Not usable yet: HAL code only, no public API, not run on a GPU. Public inline ray queries are planned, Vulkan first ([status](docs/RAY-TRACING.md), [#369](https://github.com/gogpu/wgpu/issues/369)) |
-| **Debug** | Leak detection, error scopes (native backends; not yet in the browser backend), validation layers, DRED diagnostics (DX12), structured logging (`log/slog`) |
+| **Debug** | Leak detection, error scopes on every build, validation layers, DRED diagnostics (DX12), structured logging (`log/slog`) |
 | **Build** | Zero CGO, simple `go build` |
 
 ---
@@ -84,7 +84,7 @@ GOOS=js GOARCH=wasm go build -o app.wasm .
 > | `-tags rust` | go-webgpu/webgpu → wgpu-native v29 | wgpu-native's backends |
 > | `GOOS=js` | syscall/js → Browser WebGPU | Web applications |
 >
-> **API consistency:** The public API compiles on all build targets. HAL wrapper functions (`NewDeviceFromHAL`, `NewSurfaceFromHAL`, etc.) return errors or nil on Rust/Browser builds where no Go HAL layer exists. Use `RequestAdapter` → `RequestDevice` for the standard cross-backend path.
+> **API consistency:** The public API compiles on all build targets. The `HAL()` accessors on `Instance`, `Adapter`, `Device` and `Surface` exist on every build and return `hal.Handles` in that build's terms — the native backend's handles, `KindWebGPU` handles behind the wgpu-native binding, or `KindBrowser` on the browser build — and a nil or released object answers the zero `Handles` (`KindUnknown`). Use `RequestAdapter` → `RequestDevice` for the standard cross-backend path.
 
 ---
 
@@ -96,8 +96,7 @@ package main
 import (
     "fmt"
 
-    "github.com/gogpu/wgpu"
-    _ "github.com/gogpu/wgpu/hal/allbackends" // Auto-register platform backends
+    "github.com/gogpu/wgpu" // Platform backends register automatically (ADR-083)
 )
 
 func main() {
@@ -106,12 +105,19 @@ func main() {
     defer instance.Release()
 
     // Request high-performance GPU
+    // (or pick one explicitly: instance.EnumerateAdapters() lists every
+    // adapter the instance knows on the native and browser builds, each
+    // usable with RequestDevice; the -tags rust build has no enumeration
+    // until the wgpu-native binding exposes it)
     adapter, _ := instance.RequestAdapter(&wgpu.RequestAdapterOptions{
         PowerPreference: wgpu.PowerPreferenceHighPerformance,
     })
     defer adapter.Release()
 
     // Get adapter info
+    // (adapter.Identity() adds hardware identity where the backend reports
+    // it: DeviceUUID/PCIBusID on Vulkan — NVMLString() matches nvidia-smi —
+    // AdapterLUID on Windows, MetalRegistryID on Metal, zero elsewhere)
     info := adapter.Info()
     fmt.Printf("GPU: %s (%s)\n", info.Name, info.Backend)
 
@@ -219,51 +225,70 @@ Features: WGSL compute shaders, storage/uniform buffers, indirect dispatch, GPU 
 ```
 wgpu/
 ├── *.go                # Public API (import "github.com/gogpu/wgpu")
-├── core/               # Validation, state tracking, deferred resource destruction
-├── hal/                # Hardware Abstraction Layer
-│   ├── allbackends/    # Platform-specific backend auto-registration
-│   ├── noop/           # No-op backend (testing)
-│   ├── software/       # CPU software rasterizer
-│   ├── gles/           # OpenGL 3.3+ / OpenGL ES 3.0+
-│   ├── vulkan/         # Pure Go Vulkan backend
-│   ├── metal/          # Metal
-│   └── dx12/           # DirectX 12
+├── hal/                # Public interop surface (BackendKind, Handles)
+├── internal/
+│   ├── core/           # Validation, state tracking, deferred resource destruction
+│   ├── hal/            # Hardware Abstraction Layer
+│   │   ├── allbackends/  # Platform-specific backend auto-registration
+│   │   ├── noop/         # No-op backend (testing)
+│   │   ├── software/     # CPU software rasterizer
+│   │   ├── gles/         # OpenGL 3.3+ / OpenGL ES 3.0+
+│   │   ├── vulkan/       # Pure Go Vulkan backend
+│   │   ├── metal/        # Metal
+│   │   └── dx12/         # DirectX 12
 ├── examples/
 │   ├── compute-copy/          # GPU buffer copy with compute shader
-│   ├── compute-sum/           # Parallel reduction on GPU
-│   └── raytracing-headless/   # HAL acceleration structure build, rays traced on the CPU
+│   └── compute-sum/           # Parallel reduction on GPU
 └── cmd/
+    ├── raytracing-headless/   # HAL acceleration structure build, rays traced on the CPU
     ├── vk-gen/         # Vulkan bindings generator
     └── ...             # Backend integration tests
 ```
 
 ### Public API
 
-The root package (`import "github.com/gogpu/wgpu"`) provides a safe, ergonomic API aligned with the W3C WebGPU specification. It wraps `core/` and `hal/` into user-friendly types:
+The root package (`import "github.com/gogpu/wgpu"`) provides a safe, ergonomic API aligned with the W3C WebGPU specification. It wraps `internal/core` and `internal/hal` into user-friendly types:
 
 ```
 User Application
   ↓ import "github.com/gogpu/wgpu"    ← always the same import
 Root Package (public API: *Device, *Buffer, *Texture...)
   ↓ build tag selects implementation
-  ├─ [default]      _native.go  → core/ → hal/ → vulkan/metal/dx12/gles/software
+  ├─ [default]      _native.go  → internal/core → internal/hal → vulkan/metal/dx12/gles/software
   ├─ [-tags rust]   _rust.go    → go-webgpu/webgpu → wgpu-native
   └─ [js,wasm]      _browser.go → syscall/js → Browser WebGPU
 ```
 
 ### Native HAL Backend Integration
 
-For the default (Pure Go) path, backends auto-register via blank imports:
+For the default (Pure Go) path, importing `github.com/gogpu/wgpu` registers the
+platform backends by default (ADR-083). No blank import is needed:
 
 ```go
-import _ "github.com/gogpu/wgpu/hal/allbackends"
+import "github.com/gogpu/wgpu"
 
-// Platform-specific backends auto-registered:
-// - Windows: Vulkan, DX12, GLES, Software
-// - Linux:   Vulkan, GLES, Software
-// - macOS:   Metal, Vulkan, Software
-// - Android/arm64 preview: Vulkan only
+// Registered by default:
+// - Windows: Vulkan, DX12, GLES (386, amd64, arm64)
+// - Linux:   Vulkan, GLES (amd64, arm64)
+// - macOS:   Metal (amd64, arm64; MoltenVK only with -tags wgpu_moltenvk)
+// - Android: Vulkan, GLES (arm64)
 ```
+
+The Pure Go software backend is **registered by default** (ADR-083, v0.35.0): no blank import is needed. It is
+outside the default adapter set, so an empty `Backends` mask keeps every existing program's adapters and picks
+unchanged. Select it by naming `gputypes.BackendsSoftware` in the mask; `RequestAdapterOptions.ForceFallbackAdapter`
+then prefers it over other CPU adapters such as WARP and llvmpipe. `-tags wgpu_nosoftware` leaves it out of the
+build.
+
+Other GOOS/GOARCH combinations are outside the default registration set and get no backend: the backend packages are
+not importable outside the module. Some of them, for example linux/386, cannot build the Pure Go backends at all
+because goffi has no syscall files for that architecture.
+
+Opt out per backend with `-tags wgpu_novulkan`, `wgpu_nodx12`, `wgpu_nometal`,
+`wgpu_nogles` or `wgpu_nosoftware`. `wgpu_nosoftware` also removes the software
+device from `wgputest`. On macOS, default registration covers Metal only:
+Vulkan through MoltenVK is opt-in with `-tags wgpu_moltenvk`. `GOOS=ios`
+satisfies the darwin tag, so iOS builds in the default set register Metal.
 
 ---
 
@@ -337,10 +362,11 @@ Cross-platform GPU access via OpenGL ES 3.0+:
 CPU rasterizer for headless and windowed rendering. Always compiled — no build tags or GPU hardware required.
 
 ```go
-// Software backend auto-registers via init().
-// No explicit import needed when using hal/allbackends.
-// For standalone usage:
-import _ "github.com/gogpu/wgpu/hal/software"
+import "github.com/gogpu/wgpu"
+
+// The software backend is registered by default. Name gputypes.BackendsSoftware
+// in the instance mask to select it; with RequestAdapterOptions.ForceFallbackAdapter
+// it is preferred over other CPU adapters. -tags wgpu_nosoftware leaves it out.
 
 // Use cases:
 // - CI/CD testing without GPU
@@ -357,11 +383,14 @@ import _ "github.com/gogpu/wgpu/hal/software"
 - Depth test (all 8 compare functions)
 - Stencil test (all 8 operations, front and back faces)
 - Blending (13 factors without dual-source, 5 operations)
+- 4-sample multisampled colour: coverage at the standard sample positions, one shade per pixel, per-sample
+  blending under the pipeline's sample mask, and a resolve that averages in linear (sRGB decoded and re-encoded)
 - BC1-BC7 and ETC2/EAC texture sampling (`texture-compression-bc`, `texture-compression-etc2`)
 - Encoded commands run at `Queue.Submit`
 - **SPIR-V interpreter** — executes vertex/fragment/compute shaders on CPU. Designed for shader debugging, CI/CD testing, and GPU-less environments — **not for production rendering** (interpreted, much slower than JIT software renderers such as SwiftShader).
 
-**Known gaps:** no ASTC; no `depth-clip-control` or `frag_depth`.
+**Known gaps:** no ASTC; no `depth-clip-control` or `frag_depth`; multisampling is colour-only — multisampled
+depth/stencil, alpha to coverage and sampling a multisampled texture are refused with an error.
 
 **Shader memory limits:** a shader's Private variables may total 64 KiB, the Function variables of one function
 64 KiB, its Workgroup variables 1 MiB, its composite and null constants 1 MiB, and any type at most `maxBufferSize`
@@ -372,7 +401,7 @@ within these documented limits; it is not a sandbox for hostile SPIR-V. For untr
 validates.
 
 **Debug & Testing:**
-- Render pass instrumentation: `hal.Logger().Debug()` events + `RenderPassStats` for CI e2e assertions
+- Render pass instrumentation: HAL debug log events and `RenderPassStats` for the repository's CI end-to-end assertions
 - Public `wgpu.HeadlessSurfaceTarget` + `Surface.ReadPixels()` lifecycle for deterministic headless render verification; snapshots are owned, tightly packed RGBA8
 - HAL `GetFramebuffer()` remains as a compatibility alias for existing software-backend callers; new root API code should use `Surface.ReadPixels()`
 - Damage-aware partial blit with pixel-level test coverage

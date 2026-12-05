@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dvoyni/wgpu/hal"
-	"github.com/dvoyni/wgpu/hal/dx12"
+	"github.com/dvoyni/wgpu/internal/hal"
+	"github.com/dvoyni/wgpu/internal/hal/dx12"
 )
 
 func main() {

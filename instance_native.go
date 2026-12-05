@@ -2,12 +2,14 @@
 
 package wgpu
 
-import (
-	"fmt"
-	"sync"
+// This file is the public declaration layer over internal/instance on the
+// native build (ADR-070 S12). The implementation moved to internal/instance;
+// what stays here is the frozen public Instance type, the creation function, the
+// descriptor boundary and the display handle the surface creation glue converts.
 
-	"github.com/dvoyni/wgpu/core"
-	"github.com/dvoyni/wgpu/hal"
+import (
+	"github.com/dvoyni/wgpu/internal/instance"
+	"github.com/dvoyni/wgpu/internal/surface"
 	"github.com/gogpu/gputypes"
 )
 
@@ -36,13 +38,14 @@ type InstanceDescriptor struct {
 //
 // Instance methods are safe for concurrent use, except Release() which
 // must not be called concurrently with other methods.
+//
+// The implementation lives in internal/instance (ADR-070 S12); this type is the
+// declaration layer the public API is frozen on. It holds the implementation
+// handle and the display handle the surface creation glue converts, both
+// written once at construction.
 type Instance struct {
-	core     *core.Instance
-	display  DisplayHandle // InstanceDescriptor.Display, immutable
-	mu       sync.Mutex
-	released bool
-	devices  map[*Device]struct{}
-	surfaces map[*Surface]struct{}
+	impl    *instance.Instance
+	display DisplayHandle // InstanceDescriptor.Display, immutable
 }
 
 // CreateInstance creates a new GPU instance.
@@ -61,22 +64,7 @@ func CreateInstance(desc *InstanceDescriptor) (*Instance, error) {
 		gpuDesc = &d
 	}
 
-	coreInstance := core.NewInstanceWithDisplay(gpuDesc, display.halDisplay())
-
-	return &Instance{core: coreInstance, display: display}, nil
-}
-
-// halDisplay converts the public handle to its HAL mirror at the root
-// boundary; no HAL type appears in the public API.
-func (h DisplayHandle) halDisplay() hal.DisplayHandle {
-	switch h.kind {
-	case displayKindXlib:
-		return hal.DisplayHandle{Kind: hal.DisplayKindXlib, Display: h.ptr}
-	case displayKindWayland:
-		return hal.DisplayHandle{Kind: hal.DisplayKindWayland, Display: h.ptr}
-	default:
-		return hal.DisplayHandle{}
-	}
+	return &Instance{impl: instance.Create(gpuDesc, display.halDisplay()), display: display}, nil
 }
 
 // RequestAdapter requests a GPU adapter matching the options.
@@ -91,191 +79,84 @@ func (i *Instance) RequestAdapter(opts *RequestAdapterOptions) (*Adapter, error)
 		return nil, ErrReleased
 	}
 
-	// Convert wgpu-level options to gputypes for core.
+	// The descriptor boundary (shape 1): the public options become the core
+	// request type and the compatible surface's implementation handle. A nil
+	// pointer stays nil so core resolves the same defaults it did pre-move.
 	var coreOpts *gputypes.RequestAdapterOptions
+	var compatible *surface.Surface
 	if opts != nil {
 		coreOpts = &gputypes.RequestAdapterOptions{
 			PowerPreference:      opts.PowerPreference,
 			ForceFallbackAdapter: opts.ForceFallbackAdapter,
 		}
+		if opts.CompatibleSurface != nil {
+			compatible = opts.CompatibleSurface.impl
+		}
 	}
 
-	// If a compatible surface is provided, use the surface-aware path
-	// that triggers deferred GLES adapter enumeration.
-	var adapterID core.AdapterID
-	var err error
-	if opts != nil && opts.CompatibleSurface != nil {
-		adapterID, err = i.core.RequestAdapterWithSurfaces(
-			coreOpts,
-			opts.CompatibleSurface.halSurfacesForAdapterRequest(),
-		)
-	} else {
-		adapterID, err = i.core.RequestAdapter(coreOpts)
-	}
+	impl, err := i.impl.RequestAdapter(coreOpts, compatible)
 	if err != nil {
 		return nil, err
 	}
-	keepAdapter := false
-	defer func() {
-		if !keepAdapter {
-			i.core.ReleaseSurfaceAdapter(adapterID)
-		}
-	}()
-
-	info, err := core.GetAdapterInfo(adapterID)
-	if err != nil {
-		return nil, fmt.Errorf("wgpu: failed to get adapter info: %w", err)
-	}
-	features, err := core.GetAdapterFeatures(adapterID)
-	if err != nil {
-		return nil, fmt.Errorf("wgpu: failed to get adapter features: %w", err)
-	}
-	limits, err := core.GetAdapterLimits(adapterID)
-	if err != nil {
-		return nil, fmt.Errorf("wgpu: failed to get adapter limits: %w", err)
-	}
-
-	hal.Logger().Info("wgpu: adapter selected",
-		"name", info.Name,
-		"backend", info.Backend,
-		"type", info.DeviceType,
-	)
-
-	hub := core.GetGlobal().Hub()
-	coreAdapter, err := hub.GetAdapter(adapterID)
-	if err != nil {
-		return nil, fmt.Errorf("wgpu: failed to get adapter: %w", err)
-	}
-
-	adapter := &Adapter{
-		id:        adapterID,
-		core:      &coreAdapter,
-		info:      info,
-		features:  features,
-		limits:    limits,
-		downlevel: coreAdapter.DownlevelCapabilities,
-		instance:  i,
-	}
-	keepAdapter = true
-	return adapter, nil
+	return &Adapter{impl: impl, instance: i}, nil
 }
 
-func (i *Instance) isReleased() bool {
-	if i == nil {
-		return true
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	return i.released
-}
-
-func (i *Instance) adoptDevice(device *Device) error {
-	if device == nil {
-		return fmt.Errorf("wgpu: cannot adopt a nil device")
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	if i.released {
-		return ErrReleased
-	}
-	if i.devices == nil {
-		i.devices = make(map[*Device]struct{})
-	}
-	i.devices[device] = struct{}{}
-	device.instance = i
-	return nil
-}
-
-func (i *Instance) unregisterDevice(device *Device) {
-	if i == nil || device == nil {
-		return
-	}
-	i.mu.Lock()
-	delete(i.devices, device)
-	i.mu.Unlock()
-}
-
-func (i *Instance) adoptSurface(surface *Surface) error {
-	if surface == nil {
-		return fmt.Errorf("wgpu: cannot adopt a nil surface")
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	if i.released {
-		return ErrReleased
-	}
-	if i.surfaces == nil {
-		i.surfaces = make(map[*Surface]struct{})
-	}
-	i.surfaces[surface] = struct{}{}
-	surface.instance = i
-	return nil
-}
-
-func (i *Instance) unregisterSurface(surface *Surface) {
-	if i == nil || surface == nil {
-		return
-	}
-	i.mu.Lock()
-	delete(i.surfaces, surface)
-	i.mu.Unlock()
-}
-
-func (i *Instance) surfacesForDevice(device *Device) []*Surface {
-	if i == nil || device == nil {
+// EnumerateAdapters returns every adapter the instance knows, in registration
+// order: the backends' order, then each backend's enumeration order.
+// RequestAdapter ranks these candidates by power preference and may pick a
+// different one, so take a specific element when a specific adapter is wanted.
+// Each element is a live *Adapter: read Info, Features, Limits and
+// DownlevelCapabilities, or call RequestDevice on the chosen one (gogpu #360).
+//
+// The instance's backend mask decides what exists: software adapters appear
+// only when BackendsSoftware was requested explicitly (ADR-083 §2.3), exactly
+// as for RequestAdapter, and a ForceFallbackAdapter request does not add them.
+//
+// The result is a snapshot: the set is fixed at instance creation, plus the
+// first backend enumeration that runs lazily inside the first RequestAdapter
+// call. GPUs added to the system later do not appear. An adapter that
+// disappears afterwards keeps its wrapper; RequestDevice on it fails with an
+// error, never panics.
+//
+// The adapters are owned by the instance: Release on a returned handle marks
+// that wrapper only, and the adapter itself lives until Instance.Release.
+//
+// The result is empty, never an error: a system without an adapter is a
+// normal state.
+//
+// GLES enumerates lazily and once per instance: its adapter enters the list
+// when the first RequestAdapter call runs, and only that call can hand the
+// backend a surface — pass the compatible surface on it when the GLES path
+// must open. Without one, a machine whose EGL needs a window yields the
+// non-openable placeholder, which is never enumerated here and consumes the
+// backend's one-shot enumeration for later surface requests.
+func (i *Instance) EnumerateAdapters() []*Adapter {
+	if i.isReleased() {
 		return nil
 	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	surfaces := make([]*Surface, 0, len(i.surfaces))
-	// Device.Release marks the device released before reaching this scan, and
-	// Surface.Configure rejects a released device before assigning surface.device.
-	// The association is therefore stable for this teardown snapshot even though
-	// Surface deliberately has no second ownership lock.
-	for surface := range i.surfaces {
-		if surface != nil && surface.device == device {
-			surfaces = append(surfaces, surface)
-		}
-	}
-	return surfaces
+	return instance.ProjectAdapters(i.impl.EnumerateAdapters(), i.wrapAdapter)
 }
 
-func (i *Instance) beginRelease() ([]*Device, []*Surface, bool) {
-	if i == nil {
-		return nil, nil, false
-	}
-	i.mu.Lock()
-	defer i.mu.Unlock()
-	if i.released {
-		return nil, nil, false
-	}
-	i.released = true
+// wrapAdapter is the projection EnumerateAdapters builds its list with: a
+// method value, not a closure, so the public method stays a declaration-layer
+// delegation (ADR-070 §15.1).
+func (i *Instance) wrapAdapter(impl *instance.Adapter) *Adapter {
+	return &Adapter{impl: impl, instance: i}
+}
 
-	devices := make([]*Device, 0, len(i.devices))
-	for device := range i.devices {
-		devices = append(devices, device)
+// isReleased reports whether the instance is released. A nil wrapper, or one
+// without an implementation (the zero value), answers released.
+func (i *Instance) isReleased() bool {
+	if i == nil || i.impl == nil {
+		return true
 	}
-	surfaces := make([]*Surface, 0, len(i.surfaces))
-	for surface := range i.surfaces {
-		surfaces = append(surfaces, surface)
-	}
-	return devices, surfaces, true
+	return i.impl.IsReleased()
 }
 
 // Release releases the instance and all associated resources.
 func (i *Instance) Release() {
-	devices, surfaces, ok := i.beginRelease()
-	if !ok {
+	if i == nil {
 		return
 	}
-
-	// Devices own configured swapchains, surfaces own platform surface handles,
-	// and the instance owns the native instance. Release in that order.
-	for _, device := range devices {
-		device.Release()
-	}
-	for _, surface := range surfaces {
-		surface.Release()
-	}
-	i.core.Destroy()
+	i.impl.Release()
 }

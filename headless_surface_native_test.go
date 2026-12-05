@@ -5,12 +5,15 @@ package wgpu
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
-	"github.com/dvoyni/wgpu/hal"
-	"github.com/dvoyni/wgpu/hal/noop"
-	_ "github.com/dvoyni/wgpu/hal/software"
+	"github.com/dvoyni/wgpu/internal/core"
+	"github.com/dvoyni/wgpu/internal/hal"
+	"github.com/dvoyni/wgpu/internal/hal/noop"
+	_ "github.com/dvoyni/wgpu/internal/hal/software"
+	surfacepkg "github.com/dvoyni/wgpu/internal/surface"
 	"github.com/gogpu/gputypes"
 )
 
@@ -47,7 +50,9 @@ func (*emptyPixelReaderSurface) ReadPixels() []byte { return nil }
 func newHeadlessSoftwareFixture(t *testing.T, width, height uint32, format gputypes.TextureFormat, configure bool) *headlessSoftwareFixture {
 	t.Helper()
 
-	instance, err := CreateInstance(nil)
+	// The headless target belongs to the software backend, and ADR-083 §2.3
+	// selects software only through its own mask.
+	instance, err := CreateInstance(&InstanceDescriptor{Backends: gputypes.BackendsSoftware})
 	if err != nil {
 		t.Fatalf("CreateInstance: %v", err)
 	}
@@ -58,10 +63,7 @@ func newHeadlessSoftwareFixture(t *testing.T, width, height uint32, format gputy
 		t.Fatalf("CreateSurfaceFromTarget: %v", err)
 	}
 
-	adapter, err := instance.RequestAdapter(&RequestAdapterOptions{
-		CompatibleSurface:    surface,
-		ForceFallbackAdapter: true,
-	})
+	adapter, err := instance.RequestAdapter(&RequestAdapterOptions{CompatibleSurface: surface})
 	if err != nil {
 		surface.Release()
 		instance.Release()
@@ -187,14 +189,11 @@ func (f *headlessSoftwareFixture) submitAndPresent(t *testing.T, texture *Surfac
 func newConfiguredWrappedSurface(t *testing.T, raw hal.Surface) *Surface {
 	t.Helper()
 
-	device, err := NewDeviceFromHAL(&noop.Device{}, &noop.Queue{}, 0, DefaultLimits(), "readback-wrapper")
-	if err != nil {
-		t.Fatalf("NewDeviceFromHAL: %v", err)
-	}
-	surface := NewSurfaceFromHAL(raw, "readback-wrapper")
-	// The wrapper owns an already-created raw surface. Set the same internal
-	// creation fact that Instance-created surfaces carry before Configure.
-	surface.surfaceCreated = true
+	device := newDeviceFromHAL(&noop.Device{}, &noop.Queue{}, 0, DefaultLimits(), "readback-wrapper")
+	surface := &Surface{impl: surfacepkg.New(surfacepkg.Init{
+		Core:           core.NewSurface(raw, "readback-wrapper"),
+		SurfaceCreated: true,
+	})}
 	t.Cleanup(func() {
 		surface.Unconfigure()
 		surface.Release()
@@ -315,6 +314,25 @@ func TestHeadlessSurfaceTriangleReadback(t *testing.T) {
 	assertPixel(width-1, 0, []byte{0, 0, 0xff, 0xff})
 	assertPixel(0, height-1, []byte{0, 0, 0xff, 0xff})
 	assertPixel(width-1, height-1, []byte{0, 0, 0xff, 0xff})
+}
+
+func TestSurfaceConfigureRefusesZeroArea(t *testing.T) {
+	for _, size := range []struct{ width, height uint32 }{{0, 2}, {2, 0}, {0, 0}} {
+		t.Run(fmt.Sprintf("%dx%d", size.width, size.height), func(t *testing.T) {
+			fixture := newHeadlessSoftwareFixture(t, size.width, size.height, gputypes.TextureFormatRGBA8Unorm, false)
+			err := fixture.surface.Configure(fixture.device, &SurfaceConfiguration{
+				Width:       size.width,
+				Height:      size.height,
+				Format:      fixture.format,
+				Usage:       gputypes.TextureUsageRenderAttachment,
+				PresentMode: gputypes.PresentModeFifo,
+				AlphaMode:   gputypes.CompositeAlphaModeOpaque,
+			})
+			if !errors.Is(err, ErrSurfaceZeroArea) {
+				t.Fatalf("Configure error = %v, want ErrSurfaceZeroArea", err)
+			}
+		})
+	}
 }
 
 func TestHeadlessSurfaceReadPixelsStateErrors(t *testing.T) {

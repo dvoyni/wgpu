@@ -5,18 +5,32 @@ package wgpu
 import (
 	"errors"
 	"fmt"
+
+	"github.com/dvoyni/wgpu/internal/core"
+	"github.com/dvoyni/wgpu/internal/hal"
 )
 
 // Public API sentinel errors.
 var (
-	// ErrReleased is returned when operating on a released resource.
-	ErrReleased = errors.New("wgpu: resource already released")
+	// ErrReleased is returned when operating on a released resource. The value
+	// is internal/core's (this build links it), so errors.Is works through the
+	// public API (§15.1).
+	ErrReleased = core.ErrReleased
 
-	// ErrNoAdapters is returned when no GPU adapters are found.
-	ErrNoAdapters = errors.New("wgpu: no GPU adapters available")
+	// Adapter-selection sentinels (ADR-083 §2.2). This build does not link
+	// internal/core, and the wgpu-native binding reports its own errors, so they
+	// are declared here with the messages of the native build. This build never
+	// returns them; they exist for source compatibility.
+	//
+	// ErrNoBackendRegistered: the requested backend mask selects no registered
+	// backend (compiled out or excluded).
+	ErrNoBackendRegistered = errors.New("wgpu: no backend registered for the requested mask (compiled out or excluded)")
 
-	// ErrNoBackends is returned when no backends are registered.
-	ErrNoBackends = errors.New("wgpu: no backends registered (import a backend package)")
+	// ErrNoHardwareAdapter: backends are registered but none produced an adapter.
+	ErrNoHardwareAdapter = errors.New("wgpu: no hardware adapter available")
+
+	// ErrNoFallbackAdapter: ForceFallbackAdapter requested, no CPU adapter exists.
+	ErrNoFallbackAdapter = errors.New("wgpu: no fallback adapter available")
 
 	// ErrDeviceLost is returned when the GPU device is lost.
 	ErrDeviceLost = errors.New("wgpu: device lost")
@@ -26,14 +40,22 @@ var (
 	// never returns it. It wraps ErrDeviceLost there and here.
 	ErrContextReleased = fmt.Errorf("wgpu: the native context was released with the last surface and device that used it: %w", ErrDeviceLost)
 
-	// ErrOutOfMemory is returned when the GPU is out of memory.
-	ErrOutOfMemory = errors.New("wgpu: out of memory")
+	// ErrOutOfMemory is returned when the GPU is out of memory. It binds the
+	// HAL sentinel core.SentinelForFilter answers with (the same value the
+	// native build binds), so GPUError.Unwrap's OutOfMemory category is this
+	// error (per-build identity, scope reshape issue #421).
+	ErrOutOfMemory = hal.ErrDeviceOutOfMemory
 
 	// ErrSurfaceLost is returned when the surface is lost.
 	ErrSurfaceLost = errors.New("wgpu: surface lost")
 
 	// ErrSurfaceOutdated is returned when the surface is outdated.
 	ErrSurfaceOutdated = errors.New("wgpu: surface outdated")
+
+	// ErrSurfaceZeroArea is declared for source compatibility with the native
+	// build, where Surface.Configure returns it for a surface of zero width or
+	// height. This build never returns it.
+	ErrSurfaceZeroArea = errors.New("wgpu: surface width and height must be non-zero")
 
 	// ErrTimeout is returned when an operation times out.
 	ErrTimeout = errors.New("wgpu: timeout")
@@ -85,6 +107,22 @@ var (
 	ErrDispatchIndirectBufferOverrun   = errors.New("wgpu: indirect dispatch args exceed buffer size")
 )
 
+// Error-scope sentinels (the error-scope reshape, issue #421). They bind the
+// internal/core values this build links (like ErrReleased), so GPUError.Unwrap
+// classification holds within the build; the binding's own errors are a
+// separate, documented limit (N4) — they are mapped into our GPUError by the
+// device wrapper, never confused with these sentinels.
+var (
+	// ErrValidation is the category identity of a captured validation GPUError.
+	ErrValidation = core.ErrValidation
+	// ErrInternal is the category identity of a captured internal GPUError.
+	ErrInternal = core.ErrInternal
+	// ErrErrorScopeEmpty names the empty-scope-stack case. On rust the empty
+	// stack is reported by wgpu-native itself and comes back wrapped by the
+	// device wrapper — the rust contract test documents that per-build limit.
+	ErrErrorScopeEmpty = core.ErrErrorScopeEmpty
+)
+
 // GPUError represents a captured GPU error from an error scope.
 // Matches the core.GPUError structure used by the native backend.
 type GPUError struct {
@@ -100,6 +138,14 @@ func (e *GPUError) Error() string {
 	return fmt.Sprintf("GPU %s error: %s", e.Type, e.Message)
 }
 
+// Unwrap returns the sentinel that identifies the error's category, so
+// errors.Is(err, wgpu.ErrValidation) (and ErrOutOfMemory / ErrInternal) works
+// on a captured GPUError. The mapping lives in internal/core: a public method
+// is one delegation, and identity is per build by construction.
+func (e *GPUError) Unwrap() error {
+	return core.SentinelForFilter(core.ErrorFilter(e.Type))
+}
+
 // ErrorFilter selects which errors an error scope captures.
 type ErrorFilter int
 
@@ -112,16 +158,10 @@ const (
 	ErrorFilterInternal ErrorFilter = 2
 )
 
-// String returns a human-readable name for the error filter.
+// String returns a human-readable name for the error filter. The text table
+// lives in internal/core, keyed by the ErrorFilter constants, and serves both
+// builds that declare this type (native and rust); the texts are identical, so
+// one table serves both.
 func (f ErrorFilter) String() string {
-	switch f {
-	case ErrorFilterValidation:
-		return "Validation"
-	case ErrorFilterOutOfMemory:
-		return "OutOfMemory"
-	case ErrorFilterInternal:
-		return "Internal"
-	default:
-		return fmt.Sprintf("ErrorFilter(%d)", int(f))
-	}
+	return core.ErrorFilter(f).String()
 }

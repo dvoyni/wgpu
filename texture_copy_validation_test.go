@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/dvoyni/wgpu"
-	"github.com/dvoyni/wgpu/core"
+	"github.com/dvoyni/wgpu/internal/core"
 	"github.com/gogpu/gputypes"
 )
 

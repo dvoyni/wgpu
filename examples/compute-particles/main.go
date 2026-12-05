@@ -23,7 +23,7 @@ import (
 	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
 
-	_ "github.com/dvoyni/wgpu/hal/allbackends"
+	_ "github.com/dvoyni/wgpu/internal/hal/allbackends"
 )
 
 const numParticles = 1024

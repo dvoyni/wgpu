@@ -28,7 +28,7 @@ import (
 	"github.com/dvoyni/naga/spirv"
 	"github.com/dvoyni/naga/valid"
 	"github.com/dvoyni/naga/wgsl"
-	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/hal"
 )
 
 // Module is a validated IR module and the ModuleInfo of that validation,

@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dvoyni/wgpu/core"
-	"github.com/dvoyni/wgpu/hal/noop"
+	"github.com/dvoyni/wgpu/internal/core"
+	"github.com/dvoyni/wgpu/internal/hal/noop"
 	"github.com/gogpu/gputypes"
 )
 
@@ -18,9 +18,7 @@ func newDownlevelDevice(t *testing.T, flags gputypes.DownlevelFlags) *Device {
 	raw := &noop.Device{}
 	adapter := &core.Adapter{DownlevelCapabilities: gputypes.DownlevelCapabilities{Flags: flags}}
 	coreDevice := core.NewDevice(raw, adapter, 0, gputypes.DefaultLimits(), "downlevel-test")
-	queue := &Queue{hal: &noop.Queue{}, halDevice: raw}
-	device := &Device{core: coreDevice, queue: queue}
-	queue.device = device
+	device := newTestDeviceWithQueue(coreDevice, nil, &noop.Queue{}, nil)
 	t.Cleanup(device.Release)
 	return device
 }

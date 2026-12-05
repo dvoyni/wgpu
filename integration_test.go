@@ -10,15 +10,6 @@ import (
 
 	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
-
-	// Import the software backend so it registers with HAL.
-	// Note: The core Instance currently skips BackendEmpty during adapter
-	// enumeration, so the software backend is not used by CreateInstance
-	// directly. When a real GPU backend (Vulkan, DX12, GLES) is available,
-	// these tests exercise the full HAL integration path. Otherwise, the
-	// tests skip gracefully. Future architecture changes may allow the
-	// software backend to be selected directly.
-	_ "github.com/dvoyni/wgpu/hal/software"
 )
 
 // createTestDevice creates an Instance, Adapter, and Device for integration testing.
@@ -28,7 +19,10 @@ import (
 func createTestDevice(t *testing.T) (*wgpu.Instance, *wgpu.Adapter, *wgpu.Device) {
 	t.Helper()
 
-	instance, err := wgpu.CreateInstance(nil)
+	// Pin the integration tests to the software backend: the same adapter on
+	// every OS and in CI, which is what these CPU tests are written against.
+	// After ADR-083 §2.3 software is selectable only through its own mask.
+	instance, err := wgpu.CreateInstance(&wgpu.InstanceDescriptor{Backends: gputypes.BackendsSoftware})
 	if err != nil {
 		t.Skipf("cannot create instance: %v", err)
 	}
@@ -79,7 +73,9 @@ func TestIntegrationCreateInstance(t *testing.T) {
 
 // TestIntegrationRequestAdapter verifies the adapter has a non-empty name and driver.
 func TestIntegrationRequestAdapter(t *testing.T) {
-	instance, err := wgpu.CreateInstance(nil)
+	// Pin the instance to the Pure Go software backend: after ADR-083 §2.3 the
+	// default mask is hardware-only, and this test needs any adapter, not a GPU.
+	instance, err := wgpu.CreateInstance(&wgpu.InstanceDescriptor{Backends: gputypes.BackendsSoftware})
 	if err != nil {
 		t.Fatalf("CreateInstance: %v", err)
 	}

@@ -5,54 +5,445 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.35.6] - 2026-11-25
+
+### Added
+
+- **Software backend: 4-sample multisampled color** (#453, by @dvoyni). Coverage is tested at the standard sample
+  positions, a pixel is shaded once at its center, the fragment is blended into each sample it covers under the
+  pipeline's sample mask, and the resolve averages a texel's samples in linear (sRGB decoded and re-encoded).
+  Multisampled depth/stencil, alpha to coverage and sampling a multisampled texture are refused with an error.
+- **`ErrSurfaceZeroArea`** (#454, by @dvoyni). `Surface.Configure` returns it when the surface's width or height is
+  zero, or when the backend sees the window at zero size, as Vulkan can while a window is minimized — so a caller
+  can tell it from a failed configure with `errors.Is`.
+
+### Changed
+
+- **Dependency: gpucontext v0.32.1** (#458). Carries gputypes v0.9.2; no public-surface change and no go-line change
+  (wgpu stays `go 1.25.0`, x/sys stays v0.47.0).
+- **Contributors no longer edit `CHANGELOG.md`** (#457). The maintainer writes the entry under `[Unreleased]` with the
+  author's credit at merge — the recurring conflict on the shared section is gone.
 
 ### Fixed
 
-- **Vulkan: a barrier over a 3D texture covers it whatever layer range it names.** A 3D image has one layer, and
-  Vulkan reads an explicit layer count of a 3D image created 2D-array compatible as a count of depth slices once
-  `maintenance9` is enabled; the validation layer warned about a `CommandEncoder.TransitionTextures` barrier that
-  named one layer of a 3D texture.
+- **Metal applies render-pipeline depth bias** (#455, by @janearc). The constant bias, slope scale and clamp are
+  passed to the render command encoder as floating-point arguments; they were sent as integers and ignored.
+
+## [0.35.5] - 2026-11-23
+
+### Added
+
+- **Adapter hardware identity** (`Adapter.Identity()`, ADR-084). Every adapter reports what its backend can say about
+  the physical device, as a value separate from `AdapterInfo` (which is unchanged): `DeviceUUID` — the Vulkan 16-byte
+  device UUID, persistent per device and immutable across instances, processes and driver versions;
+  `PCIBusID` — the PCI slot locator from `VK_EXT_pci_bus_info`, persistent while the card stays in its slot and per
+  slot, so it distinguishes otherwise-identical cards; `AdapterLUID` — the session-local Windows LUID, the same
+  value Vulkan reports as `deviceLUID` and equal to the DXGI LUID, changing on reboot, driver update, or adapter
+  disable; `MetalRegistryID` — the instance-local Metal registry ID. The zero value means "not reported" and is
+  never an error. A caller matching adapters treats an all-zero UUID as unknown, falls back to the PCI locator on
+  collisions, and uses the enumeration index only as a tie-breaker. `DeviceUUID.NVMLString()` renders exactly the
+  string `nvidia-smi` prints on NVIDIA hardware — verified on a CMP 30HX host, where the Vulkan UUID equals the NVML
+  UUID byte for byte and `PCIBusID.NVMLString()` equals `pci.bus_id`. With `-tags rust` every field is zero
+  indefinitely: the wgpu-native binding exposes no identity data and upstream has no plan to add it (wgpu-types
+  carries only a PCI-bus string, and wgpu-native does not forward even that). The browser, GLES and the software
+  backend report zeroes as well.
+
+## [0.35.4] - 2026-11-22
+
+### Added
+
+- **Public adapter enumeration** (#360). `Instance.EnumerateAdapters() []*Adapter` lists every adapter the
+  instance knows, in backend registration order — `RequestAdapter` ranks the same candidates by power preference
+  and may pick a different one — and each element is a live adapter: read `Info`, `Features`, `Limits` and
+  `DownlevelCapabilities`, or call `RequestDevice` on the chosen one, so a program can select a specific GPU
+  instead of accepting the power-preference pick — the multi-GPU case behind the request. The list is a snapshot
+  of what the instance registered (the set is fixed at creation and grows only through the first `RequestAdapter`
+  call's lazy backend enumeration; GPUs added later do not appear); an empty result is a normal answer, never an
+  error; the adapters are owned by the instance, so `Release` on a returned handle marks only that wrapper; and
+  the GLES backend's non-openable placeholder — which exists so a surface-less request keeps failing at `Open`
+  with its descriptive error — is never enumerated. `RequestAdapter`'s behaviour and selection are unchanged.
+  Per-build limit with `-tags rust`: the pinned binding (webgpu v0.5.5) exposes no adapter enumeration, so there
+  the method returns no adapters and logs the gap once; the browser build returns at most one adapter — the
+  browser's default pick — matching Rust wgpu's web backend.
+
+### Fixed
+
+- **Software linear filtering at the texture edge** (#438, thanks @dvoyni). The linear filter wrapped the
+  sample coordinate once and then clamped its 2×2 footprint to the image, so under `repeat` a tiled texture
+  showed a seam where it should blend across the edge; each texel of the footprint is now wrapped on its own,
+  as `compareLevel` already did, matching the address-mode model the spec describes and the hardware backends
+  already follow. Clamped and mirrored modes read the edge texel as before; 3D sampling is unchanged.
+
+## [0.35.3] - 2026-11-21
+
+### Added
+
+- **Device-lost and uncaptured-error callbacks** (#417). `Device.SetLostCallback(func(DeviceLostInfo))`
+  reports a lost device — `DeviceLostReasonUnknown` for a driver loss observed on submit, poll, acquire or present,
+  `DeviceLostReasonDestroyed` for `(*Device).Release()` — and `Device.SetUncapturedErrorCallback(func(*GPUError))`
+  receives every error no error scope captured, with the same `*GPUError` the scopes return, so
+  `errors.Is` against `ErrValidation`, `ErrOutOfMemory` or `ErrInternal` classifies both identically. Both callbacks are
+  safe from any goroutine, run on the goroutine of the call that observes the event (a concurrent call may deliver a
+  pending event first; they never run on a background thread) with no internal device,
+  queue or encoder lock held, and may read `LostInfo()` and other read-only accessors. `Device.LostInfo()` answers
+  for a late subscriber: setting a callback on an already-lost device delivers the stored info exactly once, and a
+  replaced registration never receives a past event again; the first loss observed wins, so a release after a
+  driver loss keeps the driver's reason. A command-buffer budget overflow stays an `Internal` error and is never
+  reported as a device loss. `PopErrorScope` gains the spec's fourth case: on a lost device it resolves with
+  `(nil, nil)` whatever the scope stack holds, and a scope pushed after the loss captures nothing.
+  Per-build limit with `-tags rust`: the pinned binding (webgpu v0.5.5) exposes no lost or uncaptured-error source,
+  so there the only loss reported is `DeviceLostReasonDestroyed` after `Release()`; the driver and uncaptured
+  sources land with webgpu v0.6.0.
+
+### Performance
+
+- **Software interpreter: per-invocation arena (part of #419).** Every fragment built its SubPointer index paths,
+  composite backings and sampled-image boxes on the heap — 11.02 allocations per pixel on the fullscreen-texture
+  path. One scratch arena now lives for an entry-point invocation and is shared by its whole call tree (fixed
+  capacities with a heap fallback past them, never recycled within the invocation; the one value that outlives an
+  invocation, an array output such as clip distances, is deep-copied). A/B on the harness the change was gated
+  with, 1280×720, software backend on the Intel Iris Xe host (i7-1255U), naga v0.22.7: fullscreen textured draw
+  **10,159,491 → 186 allocations/op, 347.5 MB → 61.9 KB bytes/op**; the 512-small-quads harness **bytes per draw
+  −86%** (140,205 → 19,746); `ExecuteQuad` **40 → 0 allocs/op**. The first lever — lazy per-draw targets and one
+  raster pipeline per pass — shipped in v0.35.2.
+
+### Changed
+
+- **naga v0.22.7** (from v0.22.6). The parser now resolves dependencies in the right order, so a shader that failed
+  with an unresolved identifier or unknown type can compile — the output of anything that compiled before cannot
+  change (`@size`/`@align` with a non-literal const-expr moves layout only for such arguments; no shader in this
+  module or gg has one). The new type-size bound refuses the shapes that previously overflowed with a clear error;
+  the GLSL writer treats prior byte-delta cases as identity and the GLSL frontend cannot reach the output writers;
+  the DXIL view-id predicate fix (P2-DXIL-116) is internal to the `dxil` package. Downstream gate: full suite green,
+  writer-diff against v0.22.6 with zero byte and zero status deltas across the 310-file corpus (1240 comparisons);
+  the only output change in the candidate's own corpus is its updated `blend.wgsl` testdata, which three compilers
+  now accept and GLSL still refuses.
+- **CI: the naga readback corpus now runs on real devices in CI** — lavapipe with the Khronos validation layer
+  (which also proves itself: a deliberately invalid case must fail), WARP and llvmpipe GLES. `WGPU_REQUIRE` now
+  covers the corpus: a listed backend that is missing, or a validation layer that never loaded, fails the job
+  instead of skipping it, so a GPU-less runner cannot pass for "tested".
+
+## [0.35.2] - 2026-11-19
+
+### Fixed
+
+- **Concurrent `Release()` could double-destroy a resource**: `Sampler`, `Texture`, `TextureView`, `QuerySet`,
+  `ShaderModule`, `Fence`, `Buffer`, `BindGroup`, `BindGroupLayout`, `PipelineLayout`, `RenderPipeline`,
+  `ComputePipeline`, and the pooled `MappedRange` and `MapPending` handles guarded their destroy (or their return
+  to the pool) with a check-then-set plain bool — or, for the pooled handles, had no guard at all — so two
+  goroutines calling `Release()` at the same time could both run it: a HAL object destroyed twice, a reference
+  dropped twice, or one pooled handle put into the pool twice and handed to two owners. Every one of these types
+  now uses the heap-allocated `atomic.Bool` compare-and-swap `Buffer` already used, on every build where the type
+  exists (native, rust, browser; `QuerySet` is native-only); the pinned zero-value contract is unchanged (a no-op
+  for most wrappers, a panic for Sampler, BindGroupLayout, PipelineLayout, ShaderModule and Fence).
+  Each type is proven by a concurrent-release test that counts HAL destroys, reference drops or pool returns, and
+  each has its own mutation probe that makes its test fail with the double-destroy signature. The `Device`
+  error-scope manager is documented as constructor-initialized (the nil-safe lazy path remains only for
+  zero-value devices).
+
+### Changed
+
+- **naga v0.22.6** (from v0.22.5). The subgroup-IR track: ballot-bit ops, clustered collective forms (with the
+  `ClusterSize` field), five ballot-mask builtin values, and the ballot-mask synthesis now written in MSL, HLSL and
+  DXIL, plus the elect `MissingCapabilities` fix. Additive IR only — nothing in wgpu constructs the new forms. The
+  downstream gate proved the writers byte-identical for every existing shader (310-file corpus × four targets:
+  1240 comparisons, zero byte and zero acceptance deltas), so no shader compiles differently.
+
+### Performance
+
+- **The software backend allocates its render targets lazily and reuses one raster pipeline per pass.** Every draw
+  built a fresh `raster.NewPipeline` and allocated a full-size color and depth buffer — 7,372,800 B per draw at
+  720p — although both targets are dead when the draw routes a real color attachment and the pipeline has no depth
+  state; a 512-draw frame allocated 3.84 GB for nothing. One raster pipeline now belongs to the render pass and is
+  reset per draw, and each target is allocated only when something reads or writes it: the standalone color path,
+  a depth test or write, or a caller's depth attachment — and a caller's depth attachment is never dropped by the
+  reuse. Measured on the text-rendering shape (512 draws of 16×16 quads into 1280×720): per-draw bytes
+  7,510,088 → 134,180 (−98.21%) and 3.44× faster; the fullscreen textured blit drops 7.31 MB per draw. The
+  per-pixel interpreter allocations are unchanged — they are the next lever, not addressed here.
+
+## [0.35.1] - 2026-11-17
+
+### Added
+
+- **CI: the darwin build is a cross-compile on a Linux runner** — both Apple architectures, the whole module, on
+  the same ubuntu pool as every other target. The module is Pure Go, so the cross-compiled build is what the macOS
+  toolchain produced; the hosted macOS pool's capacity crunch (since the macOS 14 image retirement on 2026-11-02)
+  no longer holds the build check hostage. The macOS **runtime** signal — the test suite on Apple's paravirtual
+  Metal device — stays on `macos-latest`, where it belongs.
+- **Error scopes work on every backend**: `Device.PopErrorScope()` returns the captured error, `(nil, nil)` when the
+  scope captured nothing (the common path), or `(nil, ErrErrorScopeEmpty)` on an empty stack — the WebGPU spec's
+  OperationError case, no longer a panic. New sentinels `ErrValidation`, `ErrInternal` and `ErrErrorScopeEmpty`;
+  `GPUError` gains `Unwrap`, so `errors.Is(err, wgpu.ErrValidation)` (and `ErrOutOfMemory` / `ErrInternal`) classifies
+  a captured error. Native scopes capture the validation errors raised while recording commands (still surfaced by
+  `Finish` as before) and by `Submit`; the browser build drives the JS device's own `pushErrorScope`/`popErrorScope`;
+  the rust build keeps its delegation to wgpu-native.
+- **One public `GPUError` shape on every build**: the js/wasm declaration gains the `Type ErrorFilter` field (it had
+  only `Message`), so code that inspects `e.Type` compiles on wasm too; the js/wasm API golden carries this field as
+  its named delta.
+
+### Changed
+
+- **`(*Device).PopErrorScope()` changed signature**: it returns `(*GPUError, error)` where it returned `*GPUError`.
+  An empty-stack pop no longer panics. On the rust build an empty stack arrives as the binding's own error, wrapped
+  (`errors.As` reaches its value); the per-build sentinels keep `errors.Is` identity within each build.
+- **naga v0.22.5** (from v0.22.4). A fixes-only PATCH with no public API change and no consumer action: the DXIL and
+  GLSL writers refuse a subgroup scan (`subgroupMin`/`Max`/`And`/`Or`/`Xor`) on a shape they cannot expand instead
+  of emitting invalid code, and DXIL expands a vector subgroup operand per component. The downstream gate compared
+  the writer output of the release code with v0.22.4 — 1240 cases across the four targets (SPIR-V, MSL, HLSL, GLSL),
+  identical or rejected by both, zero deltas — so no shader compiles differently.
+- **Why this is a PATCH**: the error scopes were a claimed-but-unimplemented feature — the native path captured
+  nothing and the browser path panicked — and there are **zero call sites** of the method in the ecosystem
+  (measured 2026-11-17 across all GoGPU repositories and go-webgpu). The compile-breaking signature change is the
+  documented exception the 0.x version rules allow, stated here so nobody discovers it through a compiler error;
+  the migration section says what to change.
+
+### Fixed
+
+- **A failed `Poll(PollWait)` wait is no longer swallowed.** `Device.Poll` discarded the HAL wait's error and then
+  drained the pending maps as if everything had completed, so a device-loss class failure resolved every pending map
+  and left no trace. The failure now reaches the error-scope stack as an internal error, and the poll claims no
+  completion. The lost-device class becomes first-class with the uncaptured-error idiom (P1-API-039).
+- **The software backend no longer writes depth for pipelines without a depth-stencil state.** The raster pipeline
+  defaulted depth writes on, and a pipeline with no `DepthStencil` keeps the defaults, so every 2D draw paid a
+  per-fragment write into a depth buffer nothing tested against. Depth writes now match WebGPU — enabled only by a
+  `depthWriteEnabled` depth-stencil state. Rendered output is unchanged; the per-fragment work is gone.
 - **A render pass may sample one mip level or array layer of a texture while drawing into another.** Such a pass,
   as mipmap generation draws a level at a time, was refused with a usage conflict when it set the bind group. Render
   pass attachments, bind group views and explicit barriers now pass the subresources they cover to the tracker, so
   a usage scope conflicts only where two usages meet on one subresource and each barrier moves a subresource from
   its own state. A bound view of a texture that is also an attachment of the pass now gets its barrier; it used to
-  be dropped. New readback tests draw one level, or layer, from another and the next from it in one command buffer
-  on every backend, with the Vulkan validation layer and the DX12 debug layer silent.
+  be dropped. A usage conflict's error names the texture's label, the mip levels and layers the usages meet on, and
+  the usages. New readback tests draw one level, or layer, from another and the next from it in one command buffer,
+  with the Vulkan validation layer and the DX12 debug layer silent: levels on every backend, layers on every backend
+  but GLES, which has no texture views to sample one layer alone.
+- **`CommandEncoder.TransitionTextures` refuses a barrier whose `Range` selects a mip level or array layer its
+  texture does not have.** Such a range reached the backend's barrier as it was; `Finish` now returns a validation
+  error, and none of the call's barriers is recorded.
+- **Metal: an encoder with many render passes no longer deadlocks.** Since v0.34.7 the encoder split one Metal
+  command buffer per render pass, and one more for every pass whose barriers needed a transit pass; a Metal queue
+  allows 64 uncompleted command buffers, so a frame recording roughly 30 barrier-needing passes (or 60 of any kind)
+  blocked forever inside Metal with no error. Backends whose encoders record no transitions — Metal and software —
+  now record the whole encoder into one command buffer, the shape Dawn uses; Metal's queue is created with a larger
+  command-buffer budget, and an exhausted budget fails the encoder with a clear error instead of blocking. Issue
+  #428.
+- **Metal: the Objective-C runtime resolves lazily and a zero selector is never cached.** A selector first used
+  before `Init` had no resolved symbol — the FFI layer answers zeros for a nil symbol — and that zero was cached
+  for the life of the process, so every later message carrying that selector went out with a nil selector. The
+  accessors now resolve the runtime first and cache only a non-zero result, so the order of initialization no
+  longer matters and a late init cannot leave a poisoned cache behind.
+
+### Migration
+
+- `gpuErr := device.PopErrorScope()` → `gpuErr, err := device.PopErrorScope()`. An empty stack is now the spec's
+  OperationError case (`errors.Is(err, wgpu.ErrErrorScopeEmpty)`); a captured error is classified with
+  `errors.Is(gpuErr, wgpu.ErrValidation)` (or `ErrOutOfMemory` / `ErrInternal`). The captured `GPUError` still
+  carries its `Type` and `Message`, so code that inspected the struct keeps working; the rust binding's rejection
+  value is inspectable through the wrapped error.
+
+### Known limits
+
+- The browser scope implementation is exercised by the contract and mapping tests under node (CI runs them); a live
+  WebGPU device in a real browser is not part of CI.
+
+## [0.35.0] - 2026-11-17
+
+The internal-layout release (ADR-070): the implementation moves into `internal/`, and the public package set becomes
+three packages — the root module, a thin `hal` (`BackendKind` and `Handles`: 16 names, no functions, no imports) and
+`wgputest`. Outside the names and the backend imports listed below, public consumers need no source changes;
+behaviour is unchanged, and the signature-level API golden (windows, rust and wasm) records an empty delta beyond
+this list. The window's final verification sweep adds nothing user-visible: it is behaviour-identical platform moves,
+tests, fuzz corpora and the lint/waiver tooling.
 
 ### Added
 
-- **The software backend multisamples color.** `CreateTexture` takes a `SampleCount` of 4 for a color format, its
-  storage holding each texel's samples. A pipeline of `Multisample.Count` 4 tests coverage at the 4 standard sample
-  positions under the top-left rule, shades each fragment once at its pixel center, and blends its color into each
-  sample it covers, on every draw path, under `Multisample.Mask`. A clear fills every sample, and a resolve averages
-  each texel's samples, in linear for an sRGB view, where it used to copy the attachment. A depth or stencil texture
-  of more than one sample, a pipeline enabling alpha to coverage and a bind group of a multisampled texture are
-  refused. The adapter's `TextureFormatCapabilities` reports multisampling for every format with a color codec, and
-  resolving for those that are not integer. In `hal/software/raster`, `Pipeline.SetMultisampleState` takes a `MultisampleState`, `QuadRasterizer` a
-  `Multisample` field, `Fragment` has a `Coverage` of the samples it writes, and `ColorOutput` and `MRTOutput`
-  receive it.
-- **`core/track` keeps a texture's usage per mip level and array layer**, as Rust wgpu-core's `TextureSelector`
-  states do: one usage while every subresource shares it, and one per mip level and layer once they differ, so a
-  usage scope conflicts only where two usages meet on one subresource and each barrier moves a subresource from its
-  own state. New forms take a `track.TextureSelector`, whose zero value selects the whole texture:
-  `TextureUsageScope.SetSubresourceUsage`, `EncoderTextureTracker.RecordSubresourceTransition`, and `AppendSingle`
-  on `EncoderTextureTracker` and `TextureTracker`, which appends the transitions to the caller's slice, so copies and
-  queue writes allocate nothing for them; `core.DeviceTracker.AppendSingleTexture` is its device form.
-  `TexturePendingTransition` has a `Selector`, which `IntoHAL` turns into the barrier's range. `GetUsage`,
-  `StartUsage` and `EndUsage` return `TextureUsesNone` while a texture's subresources differ. Every caller in this
-  module still passes the whole texture, so what is tracked and every barrier recorded are unchanged.
-- **`core` names the subresources a usage covers**: `Texture.ArrayLayerCount` and `Texture.Subresources`,
-  `BindGroupTextureUse.Subresources`, and `CoreCommandEncoder.RecordTextureSubresourceTransition`, which takes the
-  explicit barrier's `hal.TextureRange`; `RecordTextureTransition` stays as its whole-texture form.
+- **Thin `hal`** (ADR-070): `BackendKind` with nine typed `Kind*` constants and `Handles` with five nested
+  per-backend `uintptr` handle structs — 16 public names, no functions, no methods, no imports. `KindUnknown` (0)
+  is the zero value, and a released object or one without a HAL object reports it; `KindVulkan` (1), `KindMetal`
+  (2), `KindDX12` (3), `KindGLES` (4), `KindBrowser` (5) and `KindSoftware` (6) coincide with the corresponding
+  `gputypes.Backend` values, with `KindGLES` being gputypes' `GL` ("OpenGL/OpenGL ES"); `KindNoop` (7) and
+  `KindWebGPU` (8) have no gputypes counterpart, and `KindWebGPU` names the wgpu-native binding of the rust build.
+  `Handles` carries `Kind` and the matching `VulkanHandles`, `DX12Handles`, `MetalHandles`, `GLESHandles` or
+  `WebGPUHandles` struct.
+- **Four HAL accessors on every build tag**: `(*Instance).HAL()`, `(*Adapter).HAL()`, `(*Device).HAL()` and
+  `(*Surface).HAL()`, all returning `hal.Handles`. A nil or released object answers the zero `Handles`
+  (`KindUnknown`); the handles are borrowed and valid only while the wgpu object they came from lives.
+- **`ErrNoBackendRegistered`, `ErrNoHardwareAdapter` and `ErrNoFallbackAdapter`** (ADR-083), each wired so it
+  fires: a mask that selects no registered backend, registered backends that produce no adapter, and a requested
+  fallback with no CPU adapter.
+- **CI: a `wasm test (root + encoder, node)` job**, so the js/wasm tests of the root and encoder packages execute
+  instead of only compiling.
+- **`wgputest.(*Recorder).Counts`** returns the number of records of each kind — encoders, buffers, textures,
+  views, vertex and index binds, bind groups, passes, draws, indexed draws, submits — computed from the trace's
+  slice lengths under the recorder's lock. A test that only compares totals (a submit counter, a benchmark's
+  encoders per frame) reads it per iteration without cloning the growing `Trace`, which would be O(n²) in a timed
+  loop.
+- **`wgputest.NewDetachedTexture`** returns a `*wgpu.Texture` that carries its descriptor's metadata (format and
+  view formats) and no device and no backend object, for logic that only inspects the handle. An operation that
+  needs the GPU reports `wgpu.ErrReleased`, the error wgpu reports for a texture without a HAL handle, and never
+  panics; `Release` is a no-op. It replaces the hand-written `hal.Texture` stubs that consumers built through
+  `NewTextureFromHAL`, which leaves the public API when `hal` becomes internal (ADR-070).
 
-### Deprecated
+### Changed
 
-- **`track.TextureTracker.SetSingle`, `track.EncoderTextureTracker.SetSingle` and
-  `core.DeviceTracker.SetSingleTexture`.** A texture whose subresources are in different states needs a barrier for
-  each, and these return only the first; use `AppendSingle` and `AppendSingleTexture`. `track.TextureState` is no
-  longer used by the trackers.
+- **`(*Surface).HAL` now returns `hal.Handles`** on the native build (was `hal.Surface`); on the rust and js/wasm
+  builds it is new, so those two contexts gain all four accessors.
+- **`QueryType`, `GPUError` and `ErrorFilter` are defined types in the root package** (they were aliases; the
+  shapes are unchanged — `QueryType` uint32, `ErrorFilter` int, `GPUError` a struct with `Type` and `Message` and
+  an `Error()` method), and `QueryTypeOcclusion`, `QueryTypeTimestamp`, `ErrorFilterValidation`,
+  `ErrorFilterOutOfMemory` and `ErrorFilterInternal` are defined in the root package with the same values. The
+  rust and browser builds already defined `GPUError` and `ErrorFilter` themselves.
+- **The seven error sentinels keep their names, values and `errors.Is` identity**: `ErrDeviceLost`,
+  `ErrOutOfMemory`, `ErrSurfaceLost`, `ErrSurfaceOutdated`, `ErrTimeout`, `ErrContextReleased` and
+  `ErrWorkgroupBarrierUnsupported` are bound to the internal HAL package on native builds, and the rust and
+  browser builds keep their own values. An `errors.Is` test pins the identity.
+- **`Device.Release()` on a zero-value `Device` no longer panics.** A zero-value device holds nothing to
+  release; the call was an accidental nil dereference before the internal reorganisation. It is one of the
+  move's intentional behaviour changes, in the safe direction (the remaining zero-value normalisations are
+  tracked in P2-CORE-034).
+- **On the rust build (`-tags rust`), zero-value handles answer `wgpu.ErrReleased`**: `Instance.RequestAdapter`
+  and `Adapter.RequestDevice` return it, so `errors.Is(err, wgpu.ErrReleased)` is true where the rust binding
+  previously produced its own nil-or-released error. The first is a defined answer the move had degraded into
+  a panic, now fixed; the second is a declared defined→defined deviation of the moves-only window, carded
+  P2-CORE-034 and stated here rather than silently.
+- **Adapter selection: the default backends mask is hardware-only** (ADR-083). The Pure Go software backend
+  registers by default, but it is not in the default mask, normal enumeration or Auto selection: a machine without
+  a hardware adapter reports `wgpu.ErrNoHardwareAdapter` from a plain `RequestAdapter`, and `gogpu` retries with the
+  software mask on that sentinel. Select it explicitly with `Backends: gputypes.BackendsSoftware` (normal
+  enumeration) or with `RequestAdapterOptions.ForceFallbackAdapter`, which reaches the software backend under the
+  default mask, requests with a compatible surface included, and prefers it over other CPU adapters (ADR-079).
+- **gputypes v0.9.1** (from v0.8.2): `Backends` is a 32-bit mask, and the Pure Go software renderer has its own
+  `BackendSoftware` (6) and `BackendsSoftware` flag; `DefaultInstanceDescriptor().Backends` is now `BackendsAll` —
+  every hardware backend, never software. Source-compatible for code that uses the named constants; only an
+  explicit `uint8` conversion of a mask breaks.
+- **naga v0.22.1** (from v0.21.12). v0.22.0 and v0.22.1 are the SPIR-V input frontend's Phase 3 work — row-major
+  matrix members on read and a spec-correct store, projected samples of arrayed images, the storage-expression
+  budget, positioned post-parse errors, `nagac --from-spirv` — plus the IR's name-presence model and the
+  memory-decoration capability model. This module parses WGSL and writes SPIR-V/MSL/HLSL and never calls
+  `spirv.Parse`. Gate: the v0.22.1 gate on this machine — 33/33 packages, the readback corpus under
+  `VK_LAYER_KHRONOS_validation` 695 PASS / 0 FAIL / 5 SKIP with 0 validation messages, SPIR-V 69/69 and MSL 69/69
+  byte-identical against v0.22.0 — and this branch's full suite; the release tag adds only the release-prep docs
+  over the gated candidate.
+- **naga v0.22.2** (from v0.22.1). A PATCH carrying the GLSL subgroup work and two WGSL-visible validator changes:
+  store and initializer types plus entry-point varying types are now validated (stricter — a module it newly
+  refuses was ill-typed), and function and struct member names may repeat (relaxed, matching the Rust validator).
+  Gate: the v0.22.2 downstream gate on this machine — full suite through a private gate workspace (36 packages ok;
+  the one refusal, `internal/layoutcheck`, is an artifact of the git-less snapshot and runs green in a real
+  worktree at the gated commit), the readback corpus under `VK_LAYER_KHRONOS_validation` 685 PASS / 0 FAIL / 5 SKIP
+  (the `shader-f16` skips) with 0 validation messages, and the full `hal/allbackends` suite under VVL ok.
+- **naga v0.22.3** (from v0.22.2). A PATCH: the `textureQueryLod` wiring (`ir.ImageQueryLod` — GLSL-input-produced
+  only; wgpu holds no `ExpressionKind` switches to extend), the MSL subgroup-scan refusal (SPIR-V-authored IR only),
+  the GLSL declaration batch, two MSL writer fixes and a DXIL image-query operand-counting fix. Gate: the v0.22.3
+  downstream gate — full suite through a private gate workspace (36 packages ok; the `internal/layoutcheck`
+  git-less-snapshot artifact as before, green on the real tree), the readback corpus under
+  `VK_LAYER_KHRONOS_validation` 685 PASS / 0 FAIL / 5 SKIP with 0 validation messages, `internal/hal/allbackends`
+  under VVL ok, and the writer diff v0.22.2 → v0.22.3 of **0/69 shaders in SPIR-V and in MSL** — the zero-diff
+  expectation was stated before the run.
+- **naga v0.22.4** (from v0.22.3). A PATCH: subgroup elect and all-equal across the stack — additive IR forms
+  (`ir.StmtSubgroupElect`, `ir.SubgroupOperationAllEqual`, no renumbering), both frontends and all five writers.
+  One WGSL-visible change: `subgroupElect` now lowers instead of falling through as an unknown function, so WGSL
+  modules using `enable subgroups;` with it compile; output for every existing shader is unchanged by construction.
+  Gate: the v0.22.4 downstream gate on the candidate `c7f160d7` (tag v0.22.4 → `7ea4de2f`, docs-only delta
+  verified) — full suite through a private gate workspace (36 packages ok; the `internal/layoutcheck` snapshot
+  artifact as before, green on the real tree), the readback corpus under `VK_LAYER_KHRONOS_validation` 685 PASS /
+  0 FAIL / 5 SKIP with 0 validation messages, `internal/hal/allbackends` under VVL ok (337.913 s), and the writer
+  diff v0.22.3 → v0.22.4 of **0/69 shaders in SPIR-V and in MSL** — the zero-diff expectation was stated before
+  the run and held; gg's leg of the gate PASS (25/25 byte-identical) with a positive control proving the gate sees
+  the `subgroupElect` change class.
+- **Tooling, no public API change:** the signature-level API golden (`tools/apigolden`, one golden per build
+  context), the symbol-keyed public-layer waiver gate (`internal/layoutcheck`) with its CI growth and expiry audit
+  (`tools/waiveraudit`), the descriptor projection drift test with its fuzz roundtrips, and
+  `BenchmarkEncoderFinish`.
+
+### Removed
+
+- **`NewDeviceFromHAL`, `NewSurfaceFromHAL`, `NewTextureFromHAL`, `NewTextureViewFromHAL` and
+  `NewSamplerFromHAL`** leave the root API; construct through the public device path or `wgputest`
+  (`NewSoftwareDevice`, `NewNoopDevice`).
+- **`(*Device).HalDevice`**; the native objects behind a device are `(*Device).HAL()`.
+- **`(*Surface).SetPrepareFrame`** leaves the public API with the internal-layout change (ADR-070). No consumer
+  used it — a grep over the ecosystem with wgpu excluded found zero hits (2026-11-15) — and with the setter gone
+  there was no production path to register the hook, so the internal mechanism went with it: `internal/core`'s
+  `SetPrepareFrame`, `PrepareFrameFunc`, the `prepareFrame` field and `applyPrepareFrame`, and the two core tests
+  that covered them.
+- **`hal.RegisterBackend`, `hal.RegisterBackendFactory`, `core.RegisterBackendProvider` and
+  `core.RegisterHALBackends`**; the backends register by default, and the registry functions are internal.
+- **`ErrNoAdapters` and `ErrNoBackends`**, replaced by the ADR-083 trio above. Neither was returned by any path,
+  and no consumer referenced either name.
+- **Every `hal/**` and `core/**` package leaves the public package set**: the backends and the validation layer
+  live under `internal/` now, and three public packages remain — the root module, the thin `hal` and `wgputest`.
+
+### Fixed
+
+- **`Texture.Release` on a texture without a device and a HAL object no longer panics.** The wrapper reached
+  `Device.destroyTextureDeferred` through the nil device; a detached texture from `wgputest.NewDetachedTexture`
+  now releases cleanly, twice if asked. A root test pins it, and its negative control fails without the guard.
+- **Concurrent first map operations on one `Device` no longer race.** The map tracker's lazy slot was a plain
+  field, so two concurrent first registrations could both see nil, install two trackers, and leave a buffer
+  registered in the tracker nobody polls: its map never resolved. The slot is now published through an atomic
+  compare-and-swap, so a concurrently registered buffer always lands in the tracker the device polls. This is a
+  pre-existing defect, found while moving the domain; a concurrent first-use test reproduces it under `-race`.
+- **Vulkan: a barrier over a 3D texture covers it whatever layer range it names** (#412, by @dvoyni). A 3D image
+  has one layer, and Vulkan reads an explicit layer count of a 3D image created 2D-array compatible as a count of
+  depth slices once `maintenance9` is enabled; the validation layer warned about a
+  `CommandEncoder.TransitionTextures` barrier that named one layer of a 3D texture.
+
+### Migration
+
+- Public consumers: no source changes outside the names and imports above; behaviour is unchanged.
+- Code that imported `hal/vulkan`, `hal/dx12`, `hal/gles`, `hal/software` or `hal/allbackends` to register a
+  backend: all five backends register by default now — delete the blank imports.
+- Code that used `hal.Device`, `hal.Queue`, `hal.Buffer` or another HAL implementation type: use
+  `(*Instance|Adapter|Device|Surface).HAL()` and the `hal.Handles` structs.
+- `wgpu.NewDeviceFromHAL` users: construct through `wgputest` (`NewSoftwareDevice` or `NewNoopDevice`) or the
+  public device path.
+- `ErrNoAdapters` and `ErrNoBackends` users: use `ErrNoBackendRegistered`, `ErrNoHardwareAdapter` or
+  `ErrNoFallbackAdapter` (ADR-083).
+
+## [0.34.15] - 2026-11-14
+
+A Vulkan present and device-loss patch: the present barrier is tracked like every other submission, every acquired
+surface presents, a lost device's window takes another device's, and DX12 clears actually clear. Seven of the fixes
+are @dvoyni's.
+
+### Changed
+
+- **naga v0.21.12** (from v0.21.10). v0.21.11 stops the SPIR-V writer dropping the code after a `switch` whose every case ends in `break` — a silent Vulkan miscompile since v0.15.0, pinned by the `flow/switch-all-break-rt` corpus case. v0.21.12 brings the MSL/HLSL writers closer to Rust naga for existing WGSL input: an entry point's input aliases are emitted after the private-global block, a barrier that names several memories emits its calls in storage → workgroup → subgroup → texture order, an anonymous entry-point result struct takes Rust's `VertexOutput`/`FragmentOutput`/`ComputeOutput` fallback name, and HLSL names anonymous types, functions and globals, writes no implicit void `return;` and numbers `SV_GroupIndex` per entry point. The SPIR-V input frontend does not reach this module, which uses naga's WGSL frontend and SPIR-V writer and never calls `spirv.Parse`. The MSL written for all 69 readback corpus shaders is byte-identical to v0.21.11, so the writer fixes move none of them. Gate: the corpus passes on every local adapter under `VK_LAYER_KHRONOS_validation` (69 cases × 10 adapter configurations; 5 skips where the adapter lacks `shader-f16`) and the full suite is green.
+
+### Fixed
+
+- **Vulkan configures a surface only on a device whose queue family can present to it** (#396, by @dvoyni). `Surface.Configure` asks `vkGetPhysicalDeviceSurfaceSupportKHR` for the device's queue family and returns `wgpu.ErrSurfaceDeviceMismatch` instead of creating a swapchain the family cannot present to, which Vulkan makes invalid usage.
+- **Vulkan presents an acquired image that nothing was submitted for** (#393, by @dvoyni). `Queue.Present` submits the `PRESENT_SRC_KHR` barrier as the submission that waits on the acquire semaphore when no submit consumed it, instead of failing and breaking the swapchain. The barrier's command pool is not reset until that submit has completed (`VUID-vkResetCommandPool-commandPool-00040`).
+- **Vulkan presents every surface a frame acquired** (#395, by @dvoyni). The queue tracked one active swapchain, so acquiring from a second surface replaced the first: its present failed with "no successful swapchain submission is ready for presentation", and its swapchain was marked broken. Every swapchain with an acquired, unpresented image is tracked now, and each submit waits on all of them.
+- **A device lost at submit or wait-idle answers `wgpu.ErrDeviceLost`** (#398, by @dvoyni). `vkQueueSubmit`, `vkDeviceWaitIdle` and the present barrier's submit map through `mapVulkanResult`, so `errors.Is(err, wgpu.ErrDeviceLost)` holds for a loss there; other error codes keep their message.
+- **Vulkan destroys a lost device's swapchain, so its window can take another device's** (#399, by @dvoyni). Unconfiguring a surface on a lost device first waited for the device to go idle, and a lost device answers `VK_ERROR_DEVICE_LOST`, so the swapchain was left alive and kept the native window: every swapchain the replacement device made for that window failed with `VK_ERROR_NATIVE_WINDOW_IN_USE_KHR`. The wait now counts a lost device as idle, as Rust wgpu-hal does, and the swapchain, its views and its semaphores are destroyed; any other failed wait still keeps them.
+- **DX12 `ClearBuffer` clears the range — before this, every DX12 clear was a no-op** (#400, by @dvoyni). `CommandEncoder.ClearBuffer` recorded nothing on DX12, so a cleared buffer kept its old contents. D3D12 has no fill command; the range is now copied from a 256 KiB zero buffer in chunks, as wgpu-hal does, for buffers with and without Storage usage.
+- **Vulkan answers a surface's capabilities from an adapter requested with another surface** (#401, by @dvoyni). Such an adapter answered nil for any surface but its own, so a second window was configured without capabilities and could pick a present mode the surface does not support (gogpu's multiwindow failed to configure its second window on WSLg). The adapter now answers for any surface, as an adapter requested without one already did.
+- **Vulkan waits for the present layout barrier's submission before resetting its command pool** (P2-VK-019). A frame that submitted work but never rendered into the swapchain image (blit-only, offscreen-only) presents through `ensurePresentLayout`, whose barrier was submitted outside the queue's tracked submissions. The next acquire reset the command pool while that command buffer was still pending (`VUID-vkResetCommandPool-commandPool-00040`), voiding the transition and leaving the image `UNDEFINED` at present (`VUID-VkPresentInfoKHR-pImageIndices-01430`). The barrier now goes through the same tracked submission helper as every other present barrier, and its fence value is waited for before the deferred reset.
+- **A failed Vulkan submission no longer leaves a present semaphore that nothing signals** (found by the release's deep review). When `vkQueueSubmit` failed after a swapchain's present semaphore had been taken from its per-image pool, or allocating the semaphore of a later surface failed, the semaphore stayed reserved and unsignaled: the next present of that image waited on it forever, and every later acquire timed out until the surface was reconfigured. Any failure from the first present-semaphore allocation on now breaks every swapchain of that submission, so the surfaces fail closed and reconfigure instead of hanging. The acquire semaphores are validated before any of them is marked consumed, and `SubmitForPresent` records its swapchain on the queue only after a successful submit.
+
+## [0.34.14] - 2026-11-12
+
+A registration patch: the platform hardware backends register by default, the `wgputest` test seam and
+`Device.CheckHealth` are new, and DX12 device-removal errors match `wgpu.ErrDeviceLost`.
+
+### Added
+
+- **The platform hardware backends register by default** (LEAD-007, ADR-083 Phase 0). Importing `github.com/gogpu/wgpu` registers Vulkan, DX12 and OpenGL ES on Windows (386, amd64, arm64), Vulkan and OpenGL ES on Linux (amd64, arm64), Metal on macOS (amd64, arm64; MoltenVK only with `-tags wgpu_moltenvk`), and Vulkan and OpenGL ES on Android (arm64). Other GOOS/GOARCH combinations are outside the default set and register no backends, as before; some of them cannot build the Pure Go backends at all because goffi has no syscall files there. The blank import of `hal/allbackends` is no longer required for the hardware backends; it stays valid until `hal` moves under `internal/` in v0.35.0. Opt out per backend with `wgpu_novulkan`, `wgpu_nodx12`, `wgpu_nometal` and `wgpu_nogles`.
+
+  **The Pure Go software backend is not registered by default in this release.** It stays an explicit import (`hal/software` or `hal/allbackends`) until v0.35.0, where the software bit and the removal of the BackendEmpty mask bypass make it default-registered outside the default adapter mask. Keeping it explicit is what makes this release invariant for every existing program: a program that imported one backend, or one that is absent on the machine, keeps the same adapters and the same no-adapter result. `wgpu_nosoftware` now compiles the software backend out of `wgputest`'s software constructor; from v0.35.0 it also removes it from the default registration.
+- **`wgputest`**, a public test seam. `NewSoftwareDevice` and `NewNoopDevice` return a device, its queue and a cleanup. The noop device records encoder, buffer, texture, pass, bind (with the buffer's label and size), draw and submit calls (a global `Seq`, the enclosing pass and the creating encoder) and injects faults on `CreateCommandEncoder` and `WriteBuffer`. It never skips: a backend missing from the build is reported as `wgputest.ErrUnavailable`.
+- **`Device.CheckHealth()`** reports a lost or unhealthy device. A lost-device error satisfies `errors.Is(err, wgpu.ErrDeviceLost)`. DX12 implements the check today; other backends return nil.
+
+### Changed
+
+- **A program that imported a single backend (or none) now sees every platform hardware backend**, so a plain `RequestAdapter` picks hardware first. That is the one intended behaviour change of this release. With `hal/software` imported, `RequestAdapterOptions.ForceFallbackAdapter` still forces the software backend until `BackendsSoftware` lands in v0.35.0.
+- **On macOS, dropping the `hal/allbackends` import loses Vulkan (MoltenVK).** Default registration on darwin is Metal only; MoltenVK Vulkan is opt-in with `-tags wgpu_moltenvk`. `GOOS=ios` satisfies the darwin build tag, so iOS builds in the default set register Metal.
+- **Consumer CI matrices change**: tests that skipped for lack of a registered backend now run. Request the backend a test needs through the `Backends` mask — the software backend is not registered by default in this release, so in a program that does not import it a mask names exactly the hardware backends in it — and let its absence fail through the repository's require switch. A test binary that imports `wgputest` is the exception: the package imports `hal/software`, which registers software for the whole binary even when only `NewNoopDevice` is called, and until v0.35.0 the `BackendEmpty` rule admits software whatever mask is requested. Mask-and-skip tests that adopt `wgputest` must account for that.
+- **`hal/noop` no longer registers itself in `init`.** It shares the `BackendEmpty` variant with the Pure Go software backend, which registers when imported (and by default from v0.35.0), so an automatic registration could replace software depending on package initialization order. Call `noop.Register()` explicitly where the global HAL registry needs the noop backend; `wgputest.NewNoopDevice` uses a private instance and needs no registration.
+
+### Fixed
+
+- **A DX12 device-removal error satisfies `errors.Is(err, wgpu.ErrDeviceLost)`**: the removal reason and the device-lost sentinel are joined.
 
 ## [0.34.13] - 2026-11-11
 
@@ -4631,7 +5022,9 @@ The following features are not yet fully implemented in the Vulkan backend:
 - **OpenGL ES backend** (`hal/gles/`) - Pure Go via goffi (~3.5K LOC)
 
 [#55]: https://github.com/gogpu/wgpu/issues/55
-[Unreleased]: https://github.com/gogpu/wgpu/compare/v0.34.13...HEAD
+[Unreleased]: https://github.com/gogpu/wgpu/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/gogpu/wgpu/compare/v0.34.15...v0.35.0
+[0.34.14]: https://github.com/gogpu/wgpu/compare/v0.34.13...v0.34.14
 [0.17.0]: https://github.com/gogpu/wgpu/compare/v0.16.17...v0.17.0
 [0.16.14]: https://github.com/gogpu/wgpu/compare/v0.16.13...v0.16.14
 [0.16.13]: https://github.com/gogpu/wgpu/compare/v0.16.12...v0.16.13

@@ -20,7 +20,7 @@ import (
 	//
 	// This import is why the file sits behind the integration tag: registering
 	// a real backend changes adapter selection for every test in the package.
-	_ "github.com/dvoyni/wgpu/hal/vulkan"
+	_ "github.com/dvoyni/wgpu/internal/hal/vulkan"
 )
 
 const (

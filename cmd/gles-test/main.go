@@ -13,10 +13,10 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/dvoyni/wgpu/hal"
-	"github.com/dvoyni/wgpu/hal/gles"
-	"github.com/dvoyni/wgpu/hal/gles/gl"
-	"github.com/dvoyni/wgpu/hal/gles/wgl"
+	"github.com/dvoyni/wgpu/internal/hal"
+	"github.com/dvoyni/wgpu/internal/hal/gles"
+	"github.com/dvoyni/wgpu/internal/hal/gles/gl"
+	"github.com/dvoyni/wgpu/internal/hal/gles/wgl"
 )
 
 var (

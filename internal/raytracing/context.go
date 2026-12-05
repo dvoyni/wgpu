@@ -1,7 +1,7 @@
 package raytracing
 
 import (
-	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/hal"
 	"github.com/gogpu/gputypes"
 )
 

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/hal"
 )
 
 type fixedSurfaceTargetProvider struct {

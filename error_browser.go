@@ -5,18 +5,37 @@ package wgpu
 import (
 	"errors"
 	"fmt"
+
+	"github.com/dvoyni/wgpu/internal/browser"
+	"github.com/dvoyni/wgpu/internal/core"
 )
 
 // Public API sentinel errors.
 var (
-	// ErrReleased is returned when operating on a released resource.
-	ErrReleased = errors.New("wgpu: resource already released")
+	// ErrReleased is returned when operating on a released resource. The value
+	// is internal/core's on every build: the extraction children return it too,
+	// and the same value on both sides is what keeps errors.Is working through
+	// the public API (§15.1). This build reaches it through the same untagged
+	// core declaration the native and rust builds use, and internal/resource's
+	// browser sentinel binds it, so one value serves the whole browser API.
+	ErrReleased = core.ErrReleased
 
-	// ErrNoAdapters is returned when no GPU adapters are found.
-	ErrNoAdapters = errors.New("wgpu: no GPU adapters available")
+	// Adapter-selection sentinels (ADR-083 §2.2). internal/core declares no
+	// adapter-selection sentinels in the js/wasm build (its released sentinel,
+	// error_released.go, is untagged and shared), and the browser's WebGPU
+	// reports its own errors, so they are declared here with the messages of the
+	// native build. This build never returns them; they exist for source
+	// compatibility.
+	//
+	// ErrNoBackendRegistered: the requested backend mask selects no registered
+	// backend (compiled out or excluded).
+	ErrNoBackendRegistered = errors.New("wgpu: no backend registered for the requested mask (compiled out or excluded)")
 
-	// ErrNoBackends is returned when no backends are registered.
-	ErrNoBackends = errors.New("wgpu: no backends registered (import a backend package)")
+	// ErrNoHardwareAdapter: backends are registered but none produced an adapter.
+	ErrNoHardwareAdapter = errors.New("wgpu: no hardware adapter available")
+
+	// ErrNoFallbackAdapter: ForceFallbackAdapter requested, no CPU adapter exists.
+	ErrNoFallbackAdapter = errors.New("wgpu: no fallback adapter available")
 
 	// ErrDeviceLost is returned when the GPU device is lost.
 	ErrDeviceLost = errors.New("wgpu: device lost")
@@ -26,14 +45,21 @@ var (
 	// never returns it. It wraps ErrDeviceLost there and here.
 	ErrContextReleased = fmt.Errorf("wgpu: the native context was released with the last surface and device that used it: %w", ErrDeviceLost)
 
-	// ErrOutOfMemory is returned when the GPU is out of memory.
-	ErrOutOfMemory = errors.New("wgpu: out of memory")
+	// ErrOutOfMemory is returned when the GPU is out of memory. It binds the
+	// browser backend's own value so GPUError.Unwrap's OutOfMemory category is
+	// the same error (per-build identity; the scope reshape, issue #421).
+	ErrOutOfMemory = browser.ErrOutOfMemory
 
 	// ErrSurfaceLost is returned when the surface is lost.
 	ErrSurfaceLost = errors.New("wgpu: surface lost")
 
 	// ErrSurfaceOutdated is returned when the surface is outdated.
 	ErrSurfaceOutdated = errors.New("wgpu: surface outdated")
+
+	// ErrSurfaceZeroArea is declared for source compatibility with the native
+	// build, where Surface.Configure returns it for a surface of zero width or
+	// height. This build never returns it.
+	ErrSurfaceZeroArea = errors.New("wgpu: surface width and height must be non-zero")
 
 	// ErrTimeout is returned when an operation times out.
 	ErrTimeout = errors.New("wgpu: timeout")
@@ -70,12 +96,42 @@ var (
 	ErrDispatchIndirectBufferOverrun   = errors.New("wgpu: indirect dispatch args exceed buffer size")
 )
 
+// Error-scope sentinels (the error-scope reshape, issue #421; the js/wasm
+// context). They bind the browser backend's own values, so Unwrap's answers and
+// these names are the same values (per-build identity, no copies).
+var (
+	// ErrValidation is the category identity of a captured validation GPUError.
+	ErrValidation = browser.ErrValidation
+	// ErrInternal is the category identity of a captured internal GPUError.
+	ErrInternal = browser.ErrInternal
+	// ErrErrorScopeEmpty is the PopErrorScope answer for an empty scope stack —
+	// the JS popErrorScope promise's OperationError rejection maps to that
+	// value in internal/browser, and the root name is the same error.
+	ErrErrorScopeEmpty = browser.ErrErrorScopeEmpty
+)
+
 // GPUError represents a GPU error.
+//
+// The Type field is unified across builds by the error-scope reshape (issue
+// #421): a public type whose fields differed by target was a trap, and the
+// js/wasm golden carries this field addition as a named hunk.
 type GPUError struct {
+	// Type identifies the category of the error.
+	Type ErrorFilter
+
+	// Message provides a human-readable description of the error.
 	Message string
 }
 
 func (e *GPUError) Error() string { return e.Message }
+
+// Unwrap returns the sentinel that identifies the error's category, so
+// errors.Is(err, wgpu.ErrValidation) (and ErrOutOfMemory / ErrInternal) works
+// on a captured GPUError. The mapping lives in internal/browser: a public
+// method is one delegation, and identity is per build by construction.
+func (e *GPUError) Unwrap() error {
+	return browser.SentinelForFilter(browser.ErrorFilter(e.Type))
+}
 
 // ErrorFilter selects which errors an error scope captures.
 type ErrorFilter int

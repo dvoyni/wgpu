@@ -19,8 +19,19 @@
 
 ---
 
-## Current State: v0.34.13
+## Current State: v0.35.6
 
+✅ **Metal depth bias, software multisampling and a zero-area surface sentinel (v0.35.6)** — Metal applies render-pipeline depth bias (the constant bias, slope scale and clamp reached the encoder as integers and were ignored) (#455); the software backend multisamples color at four samples, with coverage at the standard sample positions, one shade per pixel, per-sample blending and a linear-space resolve, refusing multisampled depth/stencil, alpha to coverage and sampling a multisampled texture (#453); `Surface.Configure` reports `ErrSurfaceZeroArea`, so a caller distinguishes a minimized window from a failed configure (#454); gpucontext v0.32.1 (gputypes v0.9.2 inside); contributors no longer edit `CHANGELOG.md` — the maintainer writes the credited entry at merge (#457)
+✅ **Adapter hardware identity (v0.35.5)** — `(*Adapter).Identity()` reports what each backend can say about the physical GPU: the Vulkan device UUID (persistent per device), the PCI slot locator from `VK_EXT_pci_bus_info` (persistent per slot, distinguishes identical cards), the session-local Windows LUID (Vulkan `deviceLUID`, equal to the DXGI LUID, filled by both DX12 paths) and the Metal registry ID — as a value separate from `AdapterInfo`, zero = not reported, with the lifetime promise per identifier documented; verified on hardware, where the UUID renders exactly `nvidia-smi`'s string and the PCI id matches `pci.bus_id`; the browser, GLES, the software backend and `-tags rust` report zeros (gputypes v0.9.2)
+✅ **Adapter enumeration and a correct linear-filter edge (v0.35.4)** — `Instance.EnumerateAdapters()` returns every adapter the instance knows as a live handle (inspect `Info`/`Features`/`Limits`/`DownlevelCapabilities`, or `RequestDevice` the chosen one), in registration order with the instance-owned snapshot contract and the non-openable GLES placeholder filtered, on the native and browser builds (the `-tags rust` leg is a documented empty until the webgpu binding exposes enumeration) (#360); the software backend's linear filter wraps each footprint texel on its own, so a repeating texture blends across its edge instead of showing a seam, matching the address-mode model the spec describes (#438); actions/setup-go 7.1.0 (#439)
+✅ **Device-lost callbacks, the interpreter arena and the corpus in CI (v0.35.3)** — the public device-lost and uncaptured-error surface exists on every build: `SetLostCallback`/`LostInfo`/`SetUncapturedErrorCallback`, `DeviceLostReason`/`DeviceLostInfo`, the spec's four-case `PopErrorScope` (on a lost device `(nil, nil)`, the stack untouched) and `CheckHealth` latching the same loss, with callbacks that never run under an internal lock and a per-build note for `-tags rust` (driver and uncaptured sources land with webgpu v0.6.0) (#417); the software interpreter's per-fragment temporaries go through a per-invocation scratch arena with heap fallback — the fullscreen textured draw drops from 10.16M to ~180 allocations per frame (#419); the naga readback corpus runs in CI on lavapipe with the Khronos validation layer, WARP and llvmpipe, with `WGPU_REQUIRE` failing a job whose promised adapter or layer is missing; naga v0.22.7
+✅ **The concurrent-Release guard class, lazy software targets and naga v0.22.6 (v0.35.2)** — every publicly reachable resource wrapper — fourteen types across native, rust and browser builds, the pooled `MappedRange`/`MapPending` included — guards its destroy with a compare-and-swap, proven per type by a concurrent-release test and its own mutation probe, with the thread-safety contract written down in the package docs; the software backend allocates its color and depth targets lazily and reuses one raster pipeline per pass (−98.21% per-draw bytes on the text-rendering shape, 3.44× faster); naga v0.22.6, whose writers the downstream gate proved byte-identical for every existing shader (1240 comparisons, zero deltas)
+✅ **The Metal command-buffer budget fix, error scopes on every build and naga v0.22.5 (v0.35.1)** — an encoder records one command buffer where its backend transitions nothing (Metal, software), so a frame of many render passes no longer blocks inside Metal's 64-uncompleted-command-buffer limit; Metal's queue is created with a larger budget and an exhausted budget fails with a clear error instead of blocking (#428); `PopErrorScope` is wired and reshaped on every backend with `errors.Is` classification; a failed `Poll` no longer resolves pending maps; usage scopes are subresource-correct (#424); the Objective-C runtime resolves lazily and never caches a zero selector; naga v0.22.5
+✅ **The internal-layout release (v0.35.0, ADR-070)** — the implementation moves into `internal/`; the public package set is three packages — the root declaration layer, a thin `hal` (`BackendKind` + `Handles`: 16 names, no functions, no imports) and `wgputest`; four `HAL()` accessors on every build tag return the native handles; the Pure Go software backend registers by default and is selected explicitly (`BackendsSoftware`, or `ForceFallbackAdapter`), the default adapter mask stays hardware-only; the backends register themselves, so the per-backend blank imports go away; gputypes v0.9.1, naga v0.22.4; behaviour is unchanged outside the migration notes in the [CHANGELOG](CHANGELOG.md)
+
+✅ **Vulkan presents what it acquired and survives device loss (v0.34.15)** — present barriers are tracked submissions whose fence is waited before the command pool is reset, every acquired surface presents, a surface is configured only on a queue family that can present to it and answers capabilities from any surface, and Unconfigure on a lost device destroys its swapchain; DX12 `ClearBuffer` clears its range; naga v0.21.12
+
+✅ **Platform hardware backends register by default (v0.34.14)** — importing `wgpu` registers Vulkan, DX12 and OpenGL ES on Windows, Vulkan and OpenGL ES on Linux, Metal on macOS (MoltenVK with `-tags wgpu_moltenvk`) and Vulkan/OpenGL ES on Android, with per-backend opt-out build tags; the Pure Go software backend stays an explicit import until v0.35.0; `wgputest` and `Device.CheckHealth` are new
 ✅ **Metal: run-time-indexed stores into workgroup vectors are correct (v0.34.13)** — naga v0.21.10 writes them through a scalar pointer; the readback corpus passes on the Apple Paravirtual device with no known failure left
 ✅ **Vulkan shaders use only what the device enabled, and `discard` follows WGSL (v0.34.12)** — naga gets the device's SPIR-V capabilities (packed dot products native or polyfilled), `discard` demotes to a helper invocation where `VK_EXT_shader_demote_to_helper_invocation` is supported
 ✅ **naga's readback corpus runs on every adapter in the test suite (v0.34.12)** — `TestReadbackCorpus` compares the words every backend writes with the corpus's expected values
@@ -31,8 +42,8 @@
 ✅ **Software backend renders like the GPU backends (v0.34.9)** — commands at `Queue.Submit`, clip-space clipping, viewport, perspective-correct interpolation, 2x2 quads for derivatives and implicit LOD, two-sided stencil, exact integer values, BC/ETC2 sampling; checked by readback against Vulkan, DX12 and GLES
 ✅ **Triple-backend architecture (ADR-038)** — Native Go, Rust FFI, Browser WASM via build tags
 ✅ **All 5 Native HAL backends complete**
-✅ **Three-layer Native stack** — wgpu API → wgpu/core → wgpu/hal
-✅ **Complete public API** — consumers never import `wgpu/hal`
+✅ **Three-layer Native stack** — wgpu API → wgpu/internal/core → wgpu/internal/hal
+✅ **Complete public API** — consumers import only the root package and the thin `hal` interop package
 ✅ **Core validation layer** — Rust wgpu-core parity checks
 ✅ **Text rendering on all 3 GPU backends** — Vulkan, DX12, GLES
 ✅ **DX12 TDR fixed** — deferred resource destruction + DRED diagnostics
@@ -78,7 +89,7 @@
 ✅ **Metal IOSurface leak fix** — retain/release balance, presentsWithTransaction, frameSemaphore, UMA StorageModeShared (v0.30.10, @lkmavi)
 ✅ **Software DrawIndexed** — index buffer resolution (uint16/uint32, baseVertex), vertex fetch integration (v0.30.5, @samyfodil)
 ✅ **Software R8/format-aware textures** — `formatBytesPerPixel` → `gputypes.BlockCopySize()` canonical (87 formats, Rust parity). Format-aware copy commands, Clear, readTexel (v0.30.5-v0.30.7)
-✅ **Software MSAA honest reporting** — removed false Multisample/MultisampleResolve capabilities, CreateTexture rejects SampleCount>1 (v0.30.8)
+✅ **Software MSAA honest reporting** — removed false Multisample/MultisampleResolve capabilities, CreateTexture rejects SampleCount>1 (v0.30.8) — **superseded in v0.35.6**: colour multisampling is implemented (4 samples, standard positions, per-sample blending, linear resolve); multisampled depth/stencil stays refused
 ✅ **Software BGRA swizzle on alpha blending** — framebuffer readback R↔B swap for Windows BGRA8 surfaces (v0.30.8)
 ✅ **Software buffer binding offsets** — CreateBindGroup stores Offset/Size, SetBindGroup accepts dynamicOffsets (v0.30.8)
 ✅ **GLES LockOSThread in integration tests** — EGL context thread affinity fix, eliminates CI flaky (v0.30.7)
@@ -113,7 +124,7 @@
 ✅ **DX12 submission-ordered state reconciliation** — command-local state tracker, preamble barriers at submit time, per-plane depth/stencil tracking, preamble pool, COM lifecycle safety (@besmpl #262)
 ✅ **Rust v29 typed surface targets** — `SurfaceTarget`/`SurfaceTargetUnsafe` with opaque constructors for Win32, Xlib, Wayland, Android NDK, Metal, Web. `hal.SurfaceTarget.RequireKind()` discriminator. Same contract across native/rust/browser (@besmpl #273)
 ✅ **Android arm64 Vulkan (guarded preview)** — API 29+, Bionic loader via goffi v0.6.1, Rust v29 WSI parity. Callbacks rejected pending physical-device proof (@besmpl #268)
-✅ **Headless surface readback** — `HeadlessSurfaceTarget` + `Surface.ReadPixels()` for golden image testing. `hal.PixelReader` optional capability. Closes #256 (@besmpl #276)
+✅ **Headless surface readback** — `HeadlessSurfaceTarget` + `Surface.ReadPixels()` for golden image testing. The HAL's optional `PixelReader` capability. Closes #256 (@besmpl #276)
 ✅ **MRT fix** — Multiple Render Targets across all 5 backends (#322, @darkliquid)
 ✅ **Ray Tracing HAL code (experimental, ADR-062)** — acceleration structure code in the HAL for Vulkan, DX12, Metal and software (CPU BVH), and `internal/raytracing/` with build orchestration, compaction and validation. Not reachable through the public API and never run on a GPU (see [RAY-TRACING.md](docs/RAY-TRACING.md)).
 ✅ **Unified backend naming** — `NewBackend()` constructor on all 6 backends, `API` → `Backend` (software/noop)
@@ -127,7 +138,7 @@
 | Metal | macOS | ✅ Stable — community-tested on Apple Silicon; the v0.34.x changes have not been run on a Mac yet |
 | DX12 | Windows | ✅ Stable — TDR fixed, PendingWrites, deferred destruction |
 | GLES | Windows, Linux | ✅ Stable — hidden window (Win), instance-level EGL (Linux), FFI pointer fix (@lkmavi), GLSL version propagation (GL 4.1+ verified), runtime binding fallback (GL <4.2), Wayland EGL surfaceless/pbuffer, tiered config (WindowBit-only for Wayland), fence sync, compute barriers |
-| Software | Windows, Linux, macOS | ✅ Stable — windowed presentation (GDI/X11/Wayland SHM/CG+Metal), SPIR-V interpreter. Wayland: display wrapper pattern, roundtrip_queue, triple-buffer. |
+| Software | Windows, Linux, macOS | ✅ Stable — windowed presentation (GDI/X11/Wayland SHM/CG+Metal), SPIR-V interpreter, colour MSAA (4 samples, v0.35.6). Wayland: display wrapper pattern, roundtrip_queue, triple-buffer. |
 
 → **See [CHANGELOG.md](CHANGELOG.md) for detailed per-version notes**
 
@@ -141,12 +152,24 @@ Before v1.0, a MINOR release is reserved for a large new capability. Bug fixes, 
 spec never allowed, small features, and features that were already claimed but not implemented ship as PATCH
 releases.
 
-**Next patch release, v0.34.13:**
+**Release v0.35.0** (2026-11-17, MINOR — internal layout, ADR-070):
+- [x] Implementation moves into `internal/`; three public packages remain — the root declaration layer, a thin 16-name `hal` and `wgputest` (ADR-070)
+- [x] Four `HAL()` accessors on every build tag; the five `New*FromHAL` constructors, `HalDevice`, `SetPrepareFrame` and the backend registrars leave the public API
+- [x] Software backend registers by default (outside the default hardware adapter set) with the `wgpu_nosoftware` opt-out; `ErrNoBackendRegistered` / `ErrNoHardwareAdapter` / `ErrNoFallbackAdapter` wired (ADR-083)
+- [x] gputypes v0.9.1, naga v0.22.4; the map-tracker race fix and the Vulkan 3D-texture barrier fix (#412)
+
+**Next patch release, after v0.35.0:**
 - [ ] GLES: compute blit for non-renderable copy sources; snorm readback without EXT_render_snorm; vertex-storage flag tightened against Mesa d3d12 (P2-GLES-023, P1-GLES-025 items 2 and 4)
 - [ ] Metal: compressed small mips and HDR formats (P2-MTL-001)
 - [ ] Software: ASTC sampling (P1-SW-029 step 2)
 - [ ] Release only: `BindGroupLayout` reference counted as Rust and Dawn do; the Release-vs-create race contract (P2-CORE-027, P2-CORE-026)
 - [ ] A tracked WARP + GPU-based-validation test package (P2-INFRA-009, P1-CORE-028 for the selection API)
+
+**Patch release v0.34.14** (2026-11-12, registration):
+- [x] Platform hardware backends register by default with per-backend opt-out build tags; the Pure Go software backend stays an explicit import until v0.35.0 (ADR-083 Phase 0)
+- [x] `wgputest`: software and noop test devices with a recorder and fault injection (P1-API-027)
+- [x] `Device.CheckHealth()`; a DX12 device-removal error satisfies `errors.Is(err, wgpu.ErrDeviceLost)`
+- [x] `internal/hal/noop` stops registering itself in `init`
 
 **Patch release v0.34.13** (2026-11-11, naga v0.21.10):
 - [x] naga v0.21.10: Metal stores into run-time-indexed components of workgroup vectors and matrix columns, MSL parity fixes (atomic `workgroupUniformLoad`, packed `vec3` bitcasts, return temporary names)
@@ -224,7 +247,7 @@ bus id, which Rust leaves to the application.
 - [ ] Systematic GL error checking layer — `checkGL()` after every call (ADR-046)
 
 **Public API Quality (#218):**
-- [ ] Remove HAL leaks from public API (`Surface.HAL()`, `Surface.SetPrepareFrame()`)
+- [x] Remove HAL leaks from public API — public accessors return only `hal.Handles`; no `core`/`hal` implementation type is public (ADR-070)
 - [x] `Device.CreateQuerySet` public wrapper
 - [ ] Document Surface single-thread requirement
 
@@ -277,7 +300,7 @@ Target: stable, documented, conformant WebGPU implementation in Pure Go.
 ## Architecture
 
 ```
-                    WebGPU API (core/)
+                    WebGPU API (internal/core/)
                           │
           ┌───────────────┼───────────────┐
           │               │               │
@@ -301,6 +324,7 @@ Patch releases between these rows are listed in [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **v0.35.0** | 2026-11 | **BREAKING (imports):** implementation moves into `internal/` — three public packages (root declaration layer, thin 16-name `hal`, `wgputest`); four `HAL()` accessors; the software backend registers by default and is selected explicitly, the default adapter mask stays hardware-only; every backend registers itself; gputypes v0.9.1, naga v0.22.4; behaviour unchanged outside the migration notes |
 | **v0.34.10** | 2026-11 | `Queue.Submit` accepts resources released after recording (`Release()` is a drop); samplers reference counted and held by their bind groups; naga v0.21.5 (WGSL out-of-memory fix) |
 | **v0.34.9** | 2026-11 | Software backend renders like the GPU backends: commands at `Queue.Submit`, clip-space clipping, viewport, perspective-correct interpolation, quad derivatives and implicit LOD, two-sided stencil, exact integers, BC/ETC2 sampling; GLES integer vertex attributes and first-vertex flat varyings; compressed texture shape validation; naga v0.21.4 |
 | **v0.34.8** | 2026-11 | GLES on Wayland: no segfault on exit (#379), EGL display refcount, `InstanceDescriptor.Display`, `ErrContextReleased`; `RenderPassColorAttachment.DepthSlice` on every backend; render-stage pipeline constants; software: shared workgroup memory and barriers, every mip level, array layer, cube face and 3D slice, color formats and sRGB views; GLES format table from Rust, compressed textures, stencil uploads by draw blit, integer clears and sRGB targets; spec defaults for zero-value descriptor fields; WARP as a CPU adapter, adapters ranked hardware → CPU → software; `LodMaxClamp` zero = 32 everywhere; naga v0.21.3 (security and DXIL fixes) |

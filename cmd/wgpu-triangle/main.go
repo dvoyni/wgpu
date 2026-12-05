@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/dvoyni/wgpu"
-	_ "github.com/dvoyni/wgpu/hal/vulkan"
+	_ "github.com/dvoyni/wgpu/internal/hal/vulkan"
 	"github.com/gogpu/gputypes"
 )
 

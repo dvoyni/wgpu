@@ -13,7 +13,7 @@ import (
 
 	"github.com/dvoyni/goffi/ffi"
 	"github.com/dvoyni/goffi/types"
-	"github.com/dvoyni/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/internal/hal/vulkan/vk"
 )
 
 // DirectCreatePipeline tests direct FFI call to vkCreateGraphicsPipelines

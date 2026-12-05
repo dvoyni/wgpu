@@ -9,7 +9,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dvoyni/wgpu/hal"
+	"github.com/dvoyni/wgpu/internal/hal"
 )
 
 func TestDispatchSourceFor(t *testing.T) {

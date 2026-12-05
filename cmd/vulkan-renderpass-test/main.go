@@ -21,7 +21,7 @@ import (
 	"unsafe"
 
 	"github.com/dvoyni/naga"
-	"github.com/dvoyni/wgpu/hal/vulkan/vk"
+	"github.com/dvoyni/wgpu/internal/hal/vulkan/vk"
 )
 
 func main() {

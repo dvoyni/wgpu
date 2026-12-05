@@ -29,7 +29,7 @@ import (
 	"github.com/dvoyni/wgpu"
 	"github.com/gogpu/gputypes"
 
-	_ "github.com/dvoyni/wgpu/hal/allbackends"
+	_ "github.com/dvoyni/wgpu/internal/hal/allbackends"
 )
 
 // Shader bisection table.
@@ -360,6 +360,8 @@ func initDevice() (*wgpu.Device, func(), error) {
 			backends = wgpu.BackendsMetal
 		case "gl", "gles":
 			backends = wgpu.BackendsGL
+		case "software", "sw", "cpu":
+			backends = gputypes.BackendsSoftware
 		}
 	}
 	instance, err := wgpu.CreateInstance(&wgpu.InstanceDescriptor{
